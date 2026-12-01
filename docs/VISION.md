@@ -1,5 +1,10 @@
 # Infonix Vision
 
+> **Current status note:** This document describes the *full vision*. Some features
+> are 🧪 demo/prototype today (AI Insights, video upload, the player) and 🚧 planned
+> for the future. See the README "Implementation Status" section and
+> `docs/ROADMAP.md` for the precise implemented-vs-demo-vs-planned breakdown.
+
 ## Problem
 YouTube is great for entertainment but full of slop, clickbait, and misinformation. arXiv/Sci-Hub are great for research but boring and hard to discover. Shorts/Reels are addictive but empty.
 

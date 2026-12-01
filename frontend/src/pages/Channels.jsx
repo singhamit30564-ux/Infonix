@@ -2,15 +2,18 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getChannels } from '../api.js'
 import { ChannelSkeleton } from '../components/Skeleton.jsx'
+import { ErrorState } from '../components/State.jsx'
 
 export default function Channels() {
   const [channels, setChannels] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const nav = useNavigate()
 
   useEffect(() => {
-    setLoading(true)
-    getChannels().then((data) => { setChannels(data); setLoading(false) }).catch(() => setLoading(false))
+    setLoading(true); setError('')
+    getChannels().then((data) => { setChannels(data); setLoading(false) })
+      .catch((err) => { setError(err.message || 'Failed to load channels'); setLoading(false) })
   }, [])
 
   return (
@@ -21,7 +24,7 @@ export default function Channels() {
           <div className="sub">Slop-free creators · tap for full Directory</div>
         </div>
       </div>
-      {loading ? <ChannelSkeleton count={6} /> : (
+      {loading ? <ChannelSkeleton count={6} /> : error ? <ErrorState message={error} /> : (
         <>
           <div className="channel-grid">
             {channels.map((c) => (

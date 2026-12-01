@@ -1,23 +1,26 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getChannel, toggleSubscribe } from '../api.js'
+import { getChannel, toggleSubscribe, getUser } from '../api.js'
 import { FeedSkeleton } from '../components/Skeleton.jsx'
+import { ErrorState } from '../components/State.jsx'
 
 export default function Channel() {
   const { name } = useParams()
   const nav = useNavigate()
   const [channel, setChannel] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [subscribed, setSubscribed] = useState(false)
   const [subCount, setSubCount] = useState(0)
+  const me = getUser()
 
   useEffect(() => {
-    setLoading(true); setChannel(null)
+    setLoading(true); setChannel(null); setError('')
     getChannel(name).then((c) => {
       setChannel(c)
       if (c) setSubCount(c.subscribers)
       setLoading(false)
-    }).catch(() => setLoading(false))
+    }).catch((err) => { setError(err.message || 'Failed to load channel'); setLoading(false) })
   }, [name])
 
   if (loading) {
@@ -34,9 +37,14 @@ export default function Channel() {
       </div>
     )
   }
+  if (error) return <ErrorState message={error} />
   if (!channel) return <p style={{ color: 'var(--muted)' }}>Channel not found.</p>
 
-  const onSubscribe = () => toggleSubscribe(channel.id).then((r) => { setSubscribed(r.subscribed); setSubCount(r.subscribers || 0) })
+  const onSubscribe = () => {
+    if (!me) { setError('Log in to subscribe.'); return }
+    toggleSubscribe(channel.id).then((r) => { setSubscribed(r.subscribed); setSubCount(r.subscribers || 0) })
+      .catch((err) => setError(err.message))
+  }
 
   return (
     <div>
@@ -47,6 +55,7 @@ export default function Channel() {
           {channel.handle && <div className="ch-subs mono" style={{ color: 'var(--brand-2)' }}>{channel.handle}</div>}
           <div className="ch-subs">{subCount > 0 ? `${subCount.toLocaleString()} subscribers` : '0 subscribers'}</div>
           <div className="ch-bio">{channel.bio}</div>
+          {error && <div className="ai-note" style={{ color: '#fca5a5' }}>⚠️ {error}</div>}
           <div className="actions" style={{ marginTop: 12 }}>
             <button className={`btn ${subscribed ? 'primary' : ''}`} onClick={onSubscribe}>
               {subscribed ? '✓ Subscribed' : '+ Subscribe (free)'}

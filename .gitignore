@@ -7,6 +7,11 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
+# SQLite databases
+*.db
+*.db-wal
+*.db-shm
+
 # Env
 .env
 .env.local
@@ -14,3 +19,8 @@ frontend/dist/
 # OS
 .DS_Store
 *.log
+
+# Coverage / test cache
+.coverage
+htmlcov/
+.pytest_cache/

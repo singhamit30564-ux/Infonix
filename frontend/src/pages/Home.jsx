@@ -2,18 +2,20 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getVideos } from '../api.js'
 import { FeedSkeleton } from '../components/Skeleton.jsx'
+import { ErrorState } from '../components/State.jsx'
 
 export default function Home() {
   const [videos, setVideos] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [params] = useSearchParams()
   const q = params.get('q') || ''
   const nav = useNavigate()
 
   useEffect(() => {
-    setLoading(true)
-    setVideos([])
-    getVideos(q).then((data) => { setVideos(data); setLoading(false) }).catch(() => { setLoading(false) })
+    setLoading(true); setError(''); setVideos([])
+    getVideos(q).then((data) => { setVideos(data); setLoading(false) })
+      .catch((err) => { setError(err.message || 'Failed to load videos'); setLoading(false) })
   }, [q])
 
   return (
@@ -25,7 +27,7 @@ export default function Home() {
         </div>
         {!q && <span className="chip active" style={{ cursor: 'default' }}>✨ Free</span>}
       </div>
-      {loading ? <FeedSkeleton count={6} /> : (
+      {loading ? <FeedSkeleton count={6} /> : error ? <ErrorState message={error} /> : (
         <div className="feed">
           {videos.map((v) => (
             <div className="video-card" key={v.id} onClick={() => nav(`/watch/${v.id}`)}>

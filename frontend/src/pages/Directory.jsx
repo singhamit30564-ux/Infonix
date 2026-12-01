@@ -1,28 +1,29 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getDirectory, toggleSubscribe } from '../api.js'
+import { getDirectory, toggleSubscribe, getUser } from '../api.js'
 import { ChannelSkeleton } from '../components/Skeleton.jsx'
+import { ErrorState } from '../components/State.jsx'
 
 export default function Directory() {
   const [dir, setDir] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState('All')
-  const [subs, setSubs] = useState(() => JSON.parse(localStorage.getItem('infonix_subs') || '[]'))
+  const me = getUser()
   const nav = useNavigate()
 
   useEffect(() => {
-    setLoading(true)
-    getDirectory().then((d) => { setDir(d); setLoading(false) }).catch(() => setLoading(false))
+    setLoading(true); setError('')
+    getDirectory().then((d) => { setDir(d); setLoading(false) })
+      .catch((err) => { setError(err.message || 'Failed to load directory'); setLoading(false) })
   }, [])
 
   const categories = dir ? ['All', ...dir.categories.map((g) => g.category)] : []
 
   const toggleSub = (id) => {
-    const next = subs.includes(id) ? subs.filter((x) => x !== id) : [...subs, id]
-    setSubs(next)
-    localStorage.setItem('infonix_subs', JSON.stringify(next))
-    toggleSubscribe(id).catch(() => {})
+    if (!me) { setError('Log in to subscribe.'); return }
+    toggleSubscribe(id).catch((err) => setError(err.message))
   }
 
   const filtered = dir
@@ -65,26 +66,23 @@ export default function Directory() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
           {[0, 1, 2].map((i) => <ChannelSkeleton key={i} count={4} />)}
         </div>
-      ) : (
+      ) : error ? <ErrorState message={error} /> : (
         filtered.map((group) => (
           <div key={group.category} style={{ marginBottom: 40 }}>
             <h3 style={{ marginBottom: 16, color: 'var(--brand-2)' }}>{group.category}</h3>
             <div className="channel-grid">
-              {group.channels.map((c) => {
-                const isSub = subs.includes(c.id)
-                return (
-                  <div className="channel-card" key={c.id}>
-                    <img src={c.avatar} alt={c.name} onClick={() => nav(`/channel/${encodeURIComponent(c.name)}`)} style={{ cursor: 'pointer' }} />
-                    <div className="ch-name" onClick={() => nav(`/channel/${encodeURIComponent(c.name)}`)} style={{ cursor: 'pointer' }}>{c.name}</div>
-                    <div style={{ fontSize: 12, color: 'var(--brand-2)', marginTop: 2, fontFamily: 'var(--mono)' }}>{c.handle}</div>
-                    <div className="ch-subs">{c.subscribers_str || c.subscribers} subscribers</div>
-                    <div className="ch-bio">{c.bio}</div>
-                    <button className={`btn ${isSub ? 'primary' : ''}`} style={{ marginTop: 10, width: '100%' }} onClick={() => toggleSub(c.id)}>
-                      {isSub ? '✓ Subscribed' : '+ Subscribe'}
-                    </button>
-                  </div>
-                )
-              })}
+              {group.channels.map((c) => (
+                <div className="channel-card" key={c.id}>
+                  <img src={c.avatar} alt={c.name} onClick={() => nav(`/channel/${encodeURIComponent(c.name)}`)} style={{ cursor: 'pointer' }} />
+                  <div className="ch-name" onClick={() => nav(`/channel/${encodeURIComponent(c.name)}`)} style={{ cursor: 'pointer' }}>{c.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--brand-2)', marginTop: 2, fontFamily: 'var(--mono)' }}>{c.handle}</div>
+                  <div className="ch-subs">{c.subscribers_str || c.subscribers} subscribers</div>
+                  <div className="ch-bio">{c.bio}</div>
+                  <button className={`btn ${c.subscribed ? 'primary' : ''}`} style={{ marginTop: 10, width: '100%' }} onClick={() => toggleSub(c.id)}>
+                    {c.subscribed ? '✓ Subscribed' : '+ Subscribe'}
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         ))

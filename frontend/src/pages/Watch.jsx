@@ -1,34 +1,41 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { getVideo, aiSummarize, aiAsk, aiFlashcards, getComments, addComment, toggleLike, toggleSave, getVideos, USER_ID } from '../api.js'
+import { getVideo, aiSummarize, aiAsk, aiFlashcards, getComments, addComment, toggleLike, toggleSave, getVideos, getUser } from '../api.js'
+import { ErrorState } from '../components/State.jsx'
 
 export default function Watch() {
   const { id } = useParams()
   const nav = useNavigate()
+  const me = getUser()
   const [video, setVideo] = useState(null)
+  const [loadError, setLoadError] = useState('')
   const [insights, setInsights] = useState(null)
+  const [insightErr, setInsightErr] = useState('')
   const [cards, setCards] = useState(null)
   const [ask, setAsk] = useState('')
   const [answer, setAnswer] = useState(null)
+  const [askErr, setAskErr] = useState('')
   const [comments, setComments] = useState([])
   const [comment, setComment] = useState('')
   const [liked, setLiked] = useState(false)
   const [saved, setSaved] = useState(false)
   const [likeCount, setLikeCount] = useState(0)
   const [related, setRelated] = useState([])
+  const [actionErr, setActionErr] = useState('')
 
   useEffect(() => {
-    setVideo(null); setInsights(null); setCards(null)
+    setVideo(null); setLoadError(''); setInsights(null); setCards(null)
     getVideo(id).then((v) => {
       setVideo(v)
       setLikeCount(v.likes || 0)
-      if (v.title) aiSummarize({ title: v.title, description: v.description, tags: v.tags, video_id: v.id }).then(setInsights)
-      if (v.title) aiFlashcards({ title: v.title, tags: v.tags }).then(setCards)
-      getComments(id).then(setComments)
-    })
-    getVideos().then((all) => setRelated(all.filter((x) => x.id !== id).slice(0, 5)))
+      if (v.title) aiSummarize({ title: v.title, description: v.description, tags: v.tags, video_id: v.id }).then(setInsights).catch((e) => setInsightErr(e.message))
+      if (v.title) aiFlashcards({ title: v.title, tags: v.tags }).then(setCards).catch(() => {})
+      getComments(id).then(setComments).catch(() => {})
+    }).catch((err) => setLoadError(err.message || 'Failed to load video'))
+    getVideos().then((all) => setRelated(all.filter((x) => x.id !== id).slice(0, 5))).catch(() => {})
   }, [id])
 
+  if (loadError) return <ErrorState message={loadError} />
   if (!video) {
     return (
       <div>
@@ -40,16 +47,26 @@ export default function Watch() {
     )
   }
 
-  const onLike = () => toggleLike('video', id).then((r) => { setLiked(r.liked); setLikeCount(r.likes); })
-  const onSave = () => toggleSave('video', id).then((r) => setSaved(r.saved))
-  const onComment = (e) => { e.preventDefault(); if (!comment.trim()) return; addComment(id, comment).then((c) => { setComments([...comments, c]); setComment('') }) }
-  const onAsk = (e) => { e.preventDefault(); if (!ask.trim()) return; aiAsk({ question: ask, video_id: id }).then(setAnswer) }
+  const guard = (fn) => (e) => {
+    setActionErr('')
+    if (!me) { setActionErr('Please log in to do this.'); return }
+    fn(e)
+  }
+  const onLike = guard(() => toggleLike('video', id).then((r) => { setLiked(r.liked); setLikeCount(r.likes) }).catch((err) => setActionErr(err.message)))
+  const onSave = guard(() => toggleSave('video', id).then((r) => setSaved(r.saved)).catch((err) => setActionErr(err.message)))
+  const onComment = guard((e) => { e.preventDefault(); if (!comment.trim()) return; addComment(id, comment).then((c) => { setComments([...comments, c]); setComment('') }).catch((err) => setActionErr(err.message)) })
+  const onAsk = (e) => {
+    e.preventDefault(); setAskErr('')
+    if (!ask.trim()) return
+    aiAsk({ question: ask, video_id: id }).then(setAnswer).catch((err) => setAskErr(err.message))
+  }
 
   return (
     <div className="watch">
       <div className="watch-main">
-        <div className="player" onClick={() => nav('/')}>
+        <div className="player" onClick={() => nav('/')} style={{ position: 'relative' }}>
           <img src={video.thumb} alt={video.title} />
+          <div className="player-label">PROTOTYPE PLAYER</div>
           <div className="play-icon">▶</div>
         </div>
         <h1 className="watch-title">{video.title}</h1>
@@ -64,16 +81,19 @@ export default function Watch() {
           <button className="btn">📤 Share</button>
           <button className="btn">🔗 Copy link</button>
         </div>
+        {actionErr && <div className="ai-note" style={{ color: '#fca5a5' }}>⚠️ {actionErr}</div>}
 
         <div className="watch-desc">{video.description}</div>
 
-        {/* AI Insights */}
+        {/* AI Insights — clearly-labelled DEMO (fix #1) */}
         <div className="ai-panel">
-          <h3>✨ AI Insights <span className="free-badge">FREE</span></h3>
-          {!insights ? (
+          <h3>✨ AI Insights <span className="free-badge">FREE</span> <span className="demo-label">🧪 DEMO</span></h3>
+          {!insights && !insightErr ? (
             <>
               <div className="skel skel-line w-80" /><div className="skel skel-line w-60" /><div className="skel skel-line w-40" />
             </>
+          ) : insightErr ? (
+            <div className="ai-note" style={{ color: '#fca5a5' }}>⚠️ AI Insights unavailable: {insightErr}</div>
           ) : (
             <>
               <div className="tldr"><strong>TL;DR:</strong> {insights.tldr}</div>
@@ -82,22 +102,33 @@ export default function Watch() {
                   {insights.key_points.map((p, i) => <li key={i}>📌 {p}</li>)}
                 </ul>
               )}
-              <div style={{ marginTop: 12 }}>
-                <strong style={{ fontSize: 14 }}>📚 Citations:</strong>
-                {insights.citations?.map((c, i) => <span className="cite mono" key={i} style={{ marginLeft: 10 }}>{c}</span>)}
-              </div>
+              {insights.citations && insights.citations.length > 0 ? (
+                <div style={{ marginTop: 12 }}>
+                  <strong style={{ fontSize: 14 }}>📚 Citations:</strong>
+                  {insights.citations.map((c, i) => <span className="cite mono" key={i} style={{ marginLeft: 10 }}>{c}</span>)}
+                </div>
+              ) : (
+                <div style={{ marginTop: 12, fontSize: 13, color: 'var(--muted)' }}>
+                  No citations — this demo does not fabricate timestamps or references.
+                </div>
+              )}
+              {insights.note && <div className="ai-note">{insights.note}</div>}
             </>
           )}
 
           <form className="ai-qa" onSubmit={onAsk}>
             <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Infonix anything about this video…" />
           </form>
+          {askErr && <div className="ai-note" style={{ color: '#fca5a5' }}>⚠️ {askErr}</div>}
           {answer && (
             <div className="ai-answer">
               {answer.answer}
               <div style={{ marginTop: 6 }}>
-                {answer.citations?.map((c, i) => <span className="cite mono" key={i} style={{ marginRight: 10 }}>{c}</span>)}
+                {answer.citations && answer.citations.length > 0
+                  ? answer.citations.map((c, i) => <span className="cite mono" key={i} style={{ marginRight: 10 }}>{c}</span>)
+                  : <span className="cite mono" style={{ color: 'var(--muted)' }}>no fabricated citations</span>}
               </div>
+              {answer.note && <div className="ai-note">{answer.note}</div>}
             </div>
           )}
 
@@ -118,6 +149,7 @@ export default function Watch() {
                   <div className="qz-a">→ {qz.a}</div>
                 </div>
               ))}
+              {cards.note && <div className="ai-note">{cards.note}</div>}
             </div>
           )}
         </div>
@@ -126,8 +158,8 @@ export default function Watch() {
         <div className="comments">
           <h3>💬 Comments ({comments.length})</h3>
           <form className="comment-input" onSubmit={onComment}>
-            <img src={`https://picsum.photos/seed/${USER_ID}/38/38`} alt="you" />
-            <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Add a comment…" />
+            <img src={`https://picsum.photos/seed/${me ? me.id : 'guest'}/38/38`} alt="you" />
+            <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder={me ? 'Add a comment…' : 'Log in to comment…'} />
           </form>
           {comments.map((c) => (
             <div className="comment" key={c.id}>

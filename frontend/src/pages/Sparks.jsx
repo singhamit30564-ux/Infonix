@@ -1,20 +1,24 @@
 import React, { useEffect, useState } from 'react'
-import { getSparks, toggleLike, toggleSave } from '../api.js'
+import { getSparks, toggleLike, toggleSave, getUser } from '../api.js'
 import { SparkSkeleton } from '../components/Skeleton.jsx'
+import { ErrorState } from '../components/State.jsx'
 
 export default function Sparks() {
   const [sparks, setSparks] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [liked, setLiked] = useState({})
   const [saved, setSaved] = useState({})
+  const me = getUser()
 
   useEffect(() => {
-    setLoading(true)
-    getSparks().then((data) => { setSparks(data); setLoading(false) }).catch(() => setLoading(false))
+    setLoading(true); setError('')
+    getSparks().then((data) => { setSparks(data); setLoading(false) })
+      .catch((err) => { setError(err.message || 'Failed to load sparks'); setLoading(false) })
   }, [])
 
-  const onLike = (s) => toggleLike('spark', s.id).then((r) => { setLiked((p) => ({ ...p, [s.id]: r.liked })); })
-  const onSave = (s) => toggleSave('spark', s.id).then((r) => { setSaved((p) => ({ ...p, [s.id]: r.saved })); })
+  const onLike = (s) => { if (!me) return; toggleLike('spark', s.id).then((r) => setLiked((p) => ({ ...p, [s.id]: r.liked }))) }
+  const onSave = (s) => { if (!me) return; toggleSave('spark', s.id).then((r) => setSaved((p) => ({ ...p, [s.id]: r.saved }))) }
 
   return (
     <div>
@@ -25,7 +29,7 @@ export default function Sparks() {
         </div>
       </div>
       <div className="sparks-page">
-        {loading ? <SparkSkeleton count={3} /> : (
+        {loading ? <SparkSkeleton count={3} /> : error ? <ErrorState message={error} /> : (
           <div className="spark-column">
             {sparks.map((s) => (
               <div className="spark-card" key={s.id}>
@@ -49,6 +53,7 @@ export default function Sparks() {
           </div>
         )}
       </div>
+      {!me && !loading && !error && <p style={{ color: 'var(--muted)', fontSize: 13, marginTop: 12 }}>Log in to like or save sparks.</p>}
     </div>
   )
 }

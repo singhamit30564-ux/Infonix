@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { searchPapers } from '../api.js'
 import { PaperSkeleton } from '../components/Skeleton.jsx'
+import { ErrorState } from '../components/State.jsx'
 
 const TRENDING = ['transformer', 'RLHF', 'quantum computing', 'graph neural networks', 'diffusion models', 'protein folding', 'climate modeling', 'large language models']
 
@@ -9,18 +10,17 @@ export default function Papers() {
   const [papers, setPapers] = useState([])
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
+  const [error, setError] = useState('')
 
   const onSearch = (e, term) => {
     e.preventDefault()
     const query = (term ?? q).trim()
     if (!query) return
-    setQ(query)
-    setLoading(true)
-    setSearched(true)
+    setQ(query); setLoading(true); setSearched(true); setError('')
     searchPapers(query).then((data) => {
       setPapers((data.papers || []).map((p) => ({ ...p, authors: Array.isArray(p.authors) ? p.authors : [] })))
       setLoading(false)
-    }).catch(() => { setPapers([]); setLoading(false) })
+    }).catch((err) => { setPapers([]); setError(err.message || 'Paper search failed'); setLoading(false) })
   }
 
   return (
@@ -39,7 +39,7 @@ export default function Papers() {
 
       {loading ? <PaperSkeleton count={4} /> : (
         <>
-          {!searched && (
+          {!searched && !error && (
             <div className="empty-state">
               <h3>Search open-access research</h3>
               <p>Free, deduped results from three sources — PDFs enriched via Unpaywall.</p>
@@ -51,7 +51,9 @@ export default function Papers() {
             </div>
           )}
 
-          {searched && papers.length === 0 && (
+          {error && <ErrorState message={error} onRetry={() => onSearch(e, q)} />}
+
+          {searched && !error && papers.length === 0 && (
             <div className="empty-state">
               <h3>No papers found</h3>
               <p>Try a trending topic or a different keyword.</p>
@@ -63,7 +65,7 @@ export default function Papers() {
             </div>
           )}
 
-          {searched && papers.length > 0 && (
+          {searched && !error && papers.length > 0 && (
             <div className="papers-list">
               {papers.map((p) => (
                 <div className="paper-card" key={p.id}>

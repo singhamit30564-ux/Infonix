@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { uploadVideo, uploadSpark, getChannels } from '../api.js'
+import { uploadVideo, uploadSpark, getChannels, getUser } from '../api.js'
 
 export default function Studio() {
   const [tab, setTab] = useState('video')
@@ -7,33 +7,46 @@ export default function Studio() {
   const [form, setForm] = useState({ title: '', description: '', tags: '', duration: '', paper_id: '' })
   const [spark, setSpark] = useState({ title: '', duration: '', tags: '' })
   const [done, setDone] = useState(null)
+  const [error, setError] = useState('')
+  const me = getUser()
 
   useEffect(() => { getChannels().then(setChannels).catch(() => {}) }, [])
 
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }))
   const setS = (k, v) => setSpark((p) => ({ ...p, [k]: v }))
 
-  const onUploadVideo = (e) => {
-    e.preventDefault()
-    uploadVideo({ ...form, tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean) }).then((v) => {
-      setDone(`✅ Published "${v.title}" — free, instantly live.`)
-      setForm({ title: '', description: '', tags: '', duration: '', paper_id: '' })
-    })
+  const guard = (fn) => (e) => {
+    e.preventDefault(); setError('')
+    if (!me) { setError('Please log in to publish content.'); return }
+    fn()
   }
 
-  const onUploadSpark = (e) => {
-    e.preventDefault()
-    uploadSpark({ ...spark, tags: spark.tags.split(',').map((t) => t.trim()).filter(Boolean) }).then((s) => {
-      setDone(`✅ Sparked "${s.title}" — free, live in the Spark feed.`)
-      setSpark({ title: '', duration: '', tags: '' })
-    })
-  }
+  const onUploadVideo = guard(() => {
+    uploadVideo({ ...form, tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean) })
+      .then((v) => { setDone(`✅ Saved metadata for "${v.title}". Note: file upload & streaming are not implemented in this prototype build.`); setForm({ title: '', description: '', tags: '', duration: '', paper_id: '' }) })
+      .catch((err) => setError(err.message))
+  })
+
+  const onUploadSpark = guard(() => {
+    uploadSpark({ ...spark, tags: spark.tags.split(',').map((t) => t.trim()).filter(Boolean) })
+      .then((s) => { setDone(`✅ Saved spark "${s.title}". Note: file upload & streaming are not implemented in this prototype build.`); setSpark({ title: '', duration: '', tags: '' }) })
+      .catch((err) => setError(err.message))
+  })
 
   return (
     <div className="studio">
       <h2>Creator Studio <span className="free-badge">FREE</span></h2>
+
+      {/* Prototype label (fix #2): metadata-only, no real file storage */}
+      <div className="prototype-banner">
+        🧪 <strong>Prototype:</strong> This Creator Studio stores video/spark <em>metadata only</em>.
+        Real file upload and streaming are not implemented in this build. Content you "publish" is
+        metadata saved to the database — it is labelled as a prototype and does not represent a
+        working upload pipeline.
+      </div>
+
       <div className="free-banner">
-        🎬 Upload and publish for free. No paywall, no cuts, no slop. Creators keep 100%.
+        🎬 Publishing metadata is free. No paywall, no cuts, no slop.
       </div>
 
       <div className="chip-row" style={{ marginBottom: 20 }}>
@@ -41,6 +54,7 @@ export default function Studio() {
         <span className={`chip ${tab === 'spark' ? 'active' : ''}`} onClick={() => setTab('spark')}>⚡ Upload Spark</span>
       </div>
 
+      {error && <div className="free-banner" style={{ background: 'rgba(248,113,113,0.1)', borderColor: 'rgba(248,113,113,0.3)' }}>⚠️ {error}</div>}
       {done && <div className="free-banner" style={{ background: 'rgba(74,222,128,0.1)', borderColor: 'rgba(74,222,128,0.3)' }}>{done}</div>}
 
       {tab === 'video' ? (
@@ -66,7 +80,7 @@ export default function Studio() {
           <input value={form.tags} onChange={(e) => set('tags', e.target.value)} placeholder="space, physics" />
 
           <div style={{ marginTop: 20 }}>
-            <button className="btn primary" type="submit">📤 Publish video (free)</button>
+            <button className="btn primary" type="submit">📤 Save video metadata (free)</button>
           </div>
         </form>
       ) : (
@@ -81,7 +95,7 @@ export default function Studio() {
           <input value={spark.tags} onChange={(e) => setS('tags', e.target.value)} placeholder="ai, explainer" />
 
           <div style={{ marginTop: 20 }}>
-            <button className="btn primary" type="submit">⚡ Publish spark (free)</button>
+            <button className="btn primary" type="submit">⚡ Save spark metadata (free)</button>
           </div>
         </form>
       )}

@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getLibrary, USER_ID } from '../api.js'
+import { getLibrary, getUser } from '../api.js'
 import { ChannelSkeleton, FeedSkeleton } from '../components/Skeleton.jsx'
+import { ErrorState } from '../components/State.jsx'
 
 export default function Library() {
   const [lib, setLib] = useState({ saved: [], subscriptions: [] })
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const nav = useNavigate()
+  const me = getUser()
 
   useEffect(() => {
-    setLoading(true)
-    getLibrary(USER_ID).then((d) => { setLib(d); setLoading(false) }).catch(() => setLoading(false))
+    setLoading(true); setError('')
+    // Library requires an authenticated user; the backend rejects anonymous access.
+    if (!me) { setError('Log in to view your library.'); setLoading(false); return }
+    getLibrary(me.id).then((d) => { setLib(d); setLoading(false) })
+      .catch((err) => { setError(err.message || 'Failed to load library'); setLoading(false) })
   }, [])
 
   return (
@@ -33,7 +39,7 @@ export default function Library() {
             <ChannelSkeleton count={4} />
           </div>
         </>
-      ) : (
+      ) : error ? <ErrorState message={error} /> : (
         <>
           <div className="lib-section">
             <h3>⭐ Saved</h3>
