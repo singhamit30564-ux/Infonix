@@ -111,13 +111,15 @@ Infonix is **free for everyone**:
 ```
 Infonix/
 ├── frontend/          # React + Vite (Home, Watch, Sparks, Papers, Channels, Studio, Library)
-│   └── src/
-│       ├── pages/     # Home, Watch, Sparks, Papers, Channels, Channel, Studio, Library
-│       ├── App.jsx    # Routing + nav
-│       ├── api.js     # API client
-│       └── styles.css # Dark, YouTube-style UI
-├── backend/           # FastAPI (videos, sparks, papers, comments, AI, studio)
-│   └── main.py        # Full free-tier API
+│   ├── src/
+│   │   ├── pages/     # Home, Watch, Sparks, Papers, Channels, Channel, Studio, Library
+│   │   ├── App.jsx    # Routing + nav
+│   │   ├── api.js     # API client
+│   │   └── styles.css # Dark, YouTube-style UI
+│   ├── api/           # Vercel serverless entry (bridges /api/* to the FastAPI ASGI app)
+│   │   └── [...path].py
+│   └── backend/       # FastAPI (videos, sparks, papers, comments, AI, studio)
+│       └── main.py    # Full free-tier API
 ├── docs/
 │   ├── VISION.md
 │   ├── ARCHITECTURE.md

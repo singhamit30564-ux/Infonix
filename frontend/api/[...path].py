@@ -6,13 +6,19 @@ index.html and caused "Unexpected token '<'" errors in the frontend).
 
 Vercel routes API functions BEFORE rewrites, so /api/* hits this function and
 everything else falls through to the SPA rewrite in vercel.json.
+
+The Vercel project root is frontend/, so the backend package (frontend/backend/)
+is bundled alongside this function and importable at runtime.
 """
 import os
 import sys
 
-# Make the backend package (in backend/) importable from this function.
+# Serverless filesystems are ephemeral; use a writable path for SQLite.
+os.environ.setdefault("INFONIX_DB", "/tmp/infonix.db")
+
+# Make the backend package (in frontend/backend/) importable from this function.
 BACKEND_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "backend")
+    os.path.join(os.path.dirname(__file__), "..", "backend")
 )
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
