@@ -18,6 +18,7 @@ export default function Watch() {
   const [related, setRelated] = useState([])
 
   useEffect(() => {
+    setVideo(null); setInsights(null); setCards(null)
     getVideo(id).then((v) => {
       setVideo(v)
       setLikeCount(v.likes || 0)
@@ -28,7 +29,16 @@ export default function Watch() {
     getVideos().then((all) => setRelated(all.filter((x) => x.id !== id).slice(0, 5)))
   }, [id])
 
-  if (!video) return <p style={{ color: 'var(--muted)' }}>Loading…</p>
+  if (!video) {
+    return (
+      <div>
+        <div className="skel" style={{ aspectRatio: '16/9', borderRadius: 'var(--radius)' }} />
+        <div className="skel skel-line w-80" style={{ height: 22, marginTop: 16 }} />
+        <div className="skel skel-line w-40" style={{ marginTop: 8 }} />
+        <div className="skel-card" style={{ marginTop: 18 }}><div className="skel skel-line w-80" /><div className="skel skel-line w-60" /></div>
+      </div>
+    )
+  }
 
   const onLike = () => toggleLike('video', id).then((r) => { setLiked(r.liked); setLikeCount(r.likes); })
   const onSave = () => toggleSave('video', id).then((r) => setSaved(r.saved))
@@ -46,10 +56,10 @@ export default function Watch() {
         <div className="watch-meta">
           <Link to={`/channel/${encodeURIComponent(video.channel)}`} style={{ color: 'var(--text)', textDecoration: 'none' }}>{video.channel}</Link>
           <span>{video.views_str || video.views} views</span>
-          <span>Duration: {video.duration}</span>
+          <span className="mono">{video.duration}</span>
         </div>
         <div className="actions">
-          <button className={`btn ${liked ? 'primary' : ''}`} onClick={onLike}>👍 {likeCount > 0 ? likeCount : 0}</button>
+          <button className={`btn ${liked ? 'primary' : ''}`} onClick={onLike}>👍 {likeCount}</button>
           <button className={`btn ${saved ? 'primary' : ''}`} onClick={onSave}>{saved ? '⭐ Saved' : '⭐ Save'}</button>
           <button className="btn">📤 Share</button>
           <button className="btn">🔗 Copy link</button>
@@ -59,8 +69,12 @@ export default function Watch() {
 
         {/* AI Insights */}
         <div className="ai-panel">
-          <h3>✨ AI Insights <span style={{ fontSize: 11, fontWeight: 500, color: '#00c853' }}>FREE</span></h3>
-          {insights && (
+          <h3>✨ AI Insights <span className="free-badge">FREE</span></h3>
+          {!insights ? (
+            <>
+              <div className="skel skel-line w-80" /><div className="skel skel-line w-60" /><div className="skel skel-line w-40" />
+            </>
+          ) : (
             <>
               <div className="tldr"><strong>TL;DR:</strong> {insights.tldr}</div>
               {insights.key_points?.length > 0 && (
@@ -70,7 +84,7 @@ export default function Watch() {
               )}
               <div style={{ marginTop: 12 }}>
                 <strong style={{ fontSize: 14 }}>📚 Citations:</strong>
-                {insights.citations?.map((c, i) => <span className="cite" key={i} style={{ marginLeft: 10, color: 'var(--brand2)', fontSize: 12 }}>{c}</span>)}
+                {insights.citations?.map((c, i) => <span className="cite mono" key={i} style={{ marginLeft: 10 }}>{c}</span>)}
               </div>
             </>
           )}
@@ -82,7 +96,7 @@ export default function Watch() {
             <div className="ai-answer">
               {answer.answer}
               <div style={{ marginTop: 6 }}>
-                {answer.citations?.map((c, i) => <span className="cite" key={i} style={{ marginRight: 10 }}>{c}</span>)}
+                {answer.citations?.map((c, i) => <span className="cite mono" key={i} style={{ marginRight: 10 }}>{c}</span>)}
               </div>
             </div>
           )}
@@ -112,12 +126,12 @@ export default function Watch() {
         <div className="comments">
           <h3>💬 Comments ({comments.length})</h3>
           <form className="comment-input" onSubmit={onComment}>
-            <img src={`https://picsum.photos/seed/${USER_ID}/40/40`} alt="you" />
+            <img src={`https://picsum.photos/seed/${USER_ID}/38/38`} alt="you" />
             <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Add a comment…" />
           </form>
           {comments.map((c) => (
             <div className="comment" key={c.id}>
-              <img src={`https://picsum.photos/seed/${c.user_id}/40/40`} alt="" />
+              <img src={`https://picsum.photos/seed/${c.user_id}/38/38`} alt="" />
               <div className="c-body">
                 <div className="c-head">
                   <span className="c-name">{c.name}</span>
@@ -132,13 +146,13 @@ export default function Watch() {
       </div>
 
       <aside>
-        <h3 style={{ marginBottom: 16 }}>Related</h3>
+        <h3 style={{ marginBottom: 16, letterSpacing: '-0.02em' }}>Related</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {related.map((v) => (
             <div key={v.id} className="video-card" onClick={() => nav(`/watch/${v.id}`)}>
               <div className="thumb" style={{ height: 120, aspectRatio: '16/9' }}>
                 <img src={v.thumb} alt={v.title} />
-                <div className="badge">{v.duration}</div>
+                <div className="badge mono">{v.duration}</div>
               </div>
               <div className="card-title" style={{ marginTop: 8 }}>{v.title}</div>
               <div className="card-channel">{v.channel} · {v.views_str || v.views} views</div>

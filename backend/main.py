@@ -337,8 +337,7 @@ def subscribe(payload: dict):
 def list_channels():
     return [channel_public(c) for c in DB["channels"].values()]
 
-@app.get("/api/directory")
-def list_directory():
+def _build_directory():
     """Curated slop-free educational channels, grouped by category."""
     curated = [c for c in DB["channels"].values() if c.get("curated")]
     by_cat = {}
@@ -533,6 +532,87 @@ async def search_papers(q: str = Query(..., description="Search query")):
         ][:6], return_exceptions=True)
 
     return {"count": len(papers), "papers": papers}
+
+# ====================================================================
+# YOUTUBE API — real channel stats for the curated directory (free quota)
+# Resolves @handle -> channel via channels.list?forHandle (1 unit each).
+# ====================================================================
+_YT_CACHE = {"data": None, "ts": 0.0}
+
+async def _youtube_channel_by_handle(client, handle, key):
+    handle_clean = (handle or "").lstrip("@")
+    if not handle_clean:
+        return None
+    url = "https://www.googleapis.com/youtube/v3/channels"
+    params = {"part": "snippet,statistics", "forHandle": handle_clean, "key": key}
+    try:
+        r = await client.get(url, params=params, timeout=20)
+        if r.status_code != 200:
+            return None
+        items = r.json().get("items") or []
+        if not items:
+            return None
+        item = items[0]
+        snip = item.get("snippet", {})
+        stats = item.get("statistics", {})
+        return {
+            "channelId": item.get("id"),
+            "title": snip.get("title"),
+            "subscribers": int(stats.get("subscriberCount", 0) or 0),
+            "videos": int(stats.get("videoCount", 0) or 0),
+            "views": int(stats.get("viewCount", 0) or 0),
+            "avatar": (snip.get("thumbnails", {}).get("high", {}).get("url")),
+            "description": (snip.get("description") or "")[:300],
+        }
+    except Exception:
+        return None
+
+async def _enrich_directory(key):
+    """Fetch real stats for all curated channels, 5 concurrent at a time."""
+    async with httpx.AsyncClient() as client:
+        sem = asyncio.Semaphore(5)
+        async def fetch(ch):
+            async with sem:
+                return ch["name"], await _youtube_channel_by_handle(client, ch["handle"], key)
+        results = await asyncio.gather(*[fetch(ch) for ch in DIRECTORY])
+    return {name: data for name, data in results if data}
+
+@app.get("/api/youtube/refresh")
+async def youtube_refresh():
+    """Force-refresh the cached YouTube stats for the directory."""
+    key = os.environ.get("YOUTUBE_API_KEY")
+    if not key:
+        return {"enriched": 0, "error": "YOUTUBE_API_KEY not set"}
+    _YT_CACHE["data"] = await _enrich_directory(key)
+    _YT_CACHE["ts"] = time.time()
+    return {"enriched": len(_YT_CACHE["data"])}
+
+# Merge real YouTube stats into the directory response (cached 1h)
+_orig_list_directory = _build_directory
+
+@app.get("/api/directory")
+async def list_directory_enriched(refresh: bool = False):
+    base = _orig_list_directory()
+    key = os.environ.get("YOUTUBE_API_KEY")
+    if key:
+        if refresh or not _YT_CACHE["data"] or (time.time() - _YT_CACHE["ts"]) > 3600:
+            _YT_CACHE["data"] = await _enrich_directory(key)
+            _YT_CACHE["ts"] = time.time()
+        yt = _YT_CACHE["data"] or {}
+        for group in base["categories"]:
+            for ch in group["channels"]:
+                real = yt.get(ch["name"])
+                if real:
+                    ch["subscribers"] = real.get("subscribers", ch.get("subscribers", 0))
+                    ch["subscribers_str"] = fmt(real.get("subscribers", 0))
+                    if real.get("avatar"):
+                        ch["avatar"] = real["avatar"]
+                    ch["videos"] = real.get("videos")
+                    ch["channelId"] = real.get("channelId")
+        base["youtube_enriched"] = True
+    else:
+        base["youtube_enriched"] = False
+    return base
 
 # ====================================================================
 # AI INSIGHTS — FREE tier (rule-based prototype, LLM in prod)
