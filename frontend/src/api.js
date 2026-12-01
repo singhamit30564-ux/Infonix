@@ -238,14 +238,11 @@ export const searchPapers = async (q) => {
   try { return await req(`/api/papers/search?q=${encodeURIComponent(q)}`) } catch {
     // Offline mock — return representative paper results.
     return {
-      query: q,
-      results: [
-        { id: 'arXiv:1706.03762', title: `Attention Is All You Need (search: ${q})`, summary: 'The transformer paper. A slop-free mock result shown when the paper API is unreachable in this environment.', url: 'https://arxiv.org/abs/1706.03762', pdf: 'https://arxiv.org/pdf/1706.03762', source: 'arXiv', doi: null, year: 2017 },
-        { id: 'arXiv:2401.00001', title: `Recent advances on ${q}`, summary: 'A mock open-access result. In a live deployment this queries arXiv, OpenAlex and Semantic Scholar.', url: 'https://arxiv.org/abs/2401.00001', pdf: 'https://arxiv.org/pdf/2401.00001', source: 'arXiv', doi: null, year: 2024 },
-      ],
       count: 2,
-      sources_used: ['arXiv (offline mock)'],
-      errors: ['Paper API unreachable — showing offline mock results.'],
+      papers: [
+        { id: 'arXiv:1706.03762', title: `Attention Is All You Need (search: ${q})`, authors: ['Ashish Vaswani', 'Noam Shazeer', 'Niki Parmar'], year: 2017, doi: null, pdfUrl: 'https://arxiv.org/pdf/1706.03762.pdf', url: 'https://arxiv.org/abs/1706.03762', source: 'arXiv' },
+        { id: 'arXiv:2401.00001', title: `Recent advances on ${q}`, authors: ['Jane Doe', 'John Smith'], year: 2024, doi: null, pdfUrl: 'https://arxiv.org/pdf/2401.00001.pdf', url: 'https://arxiv.org/abs/2401.00001', source: 'arXiv' },
+      ],
     }
   }
 }

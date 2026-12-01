@@ -7,8 +7,10 @@ In-memory mock storage (swap for Postgres in production).
 """
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import asyncio
 import httpx
-import xml.etree.ElementTree as ET
+import os
+import re
 import uuid
 import time
 
@@ -409,109 +411,128 @@ def upload_spark(payload: dict):
     return spark_public(sp)
 
 # ====================================================================
-# PAPER SEARCH — free, legal, multi-source
+# PAPER SEARCH — free, legal, multi-source (OpenAlex + S2 + arXiv + Unpaywall)
+# Ported from the user's route — same logic, Python/FastAPI.
 # ====================================================================
-async def _arxiv_search(q, n=6):
-    url = "http://export.arxiv.org/api/query"
-    params = {"search_query": f"all:{q}", "start": 0, "max_results": n, "sortBy": "relevance"}
-    async with httpx.AsyncClient(timeout=15) as client:
-        r = await client.get(url, params=params)
-        r.raise_for_status()
-        root = ET.fromstring(r.text)
-        ns = {"atom": "http://www.w3.org/2005/Atom"}
-        out = []
-        for entry in root.findall("atom:entry", ns):
-            title = entry.findtext("atom:title", default="", namespaces=ns).strip().replace("\n", " ")
-            summary = entry.findtext("atom:summary", default="", namespaces=ns).strip().replace("\n", " ")[:400]
-            link = entry.findtext("atom:id", default="", namespaces=ns)
-            aid = link.split("/abs/")[-1] if "/abs/" in link else link
-            out.append({"id": aid, "title": title, "summary": summary, "url": link, "pdf": f"https://arxiv.org/pdf/{aid}", "source": "arXiv", "doi": None, "year": None})
-        return out
+async def _fetch_json(client, url, params):
+    r = await client.get(url, params=params)
+    r.raise_for_status()
+    return r.json()
 
-async def _openalex_search(q, n=4):
-    url = "https://api.openalex.org/works"
-    params = {"search": q, "per-page": n, "sort": "relevance_score:desc"}
-    async with httpx.AsyncClient(timeout=15) as client:
-        r = await client.get(url, params=params)
-        r.raise_for_status()
-        out = []
-        for w in r.json().get("results", []):
-            doi = (w.get("doi") or "").replace("https://doi.org/", "") or None
-            year = w.get("publication_year")
-            out.append({
-                "id": w.get("id", ""),
-                "title": w.get("title", "Untitled"),
-                "summary": (w.get("abstract_inverted_index") or {}),
-                "url": w.get("id", ""),
-                "pdf": w.get("open_access", {}).get("oa_url"),
-                "source": "OpenAlex", "doi": doi, "year": year,
-            })
-        return out
+async def _fetch_text(client, url, params):
+    r = await client.get(url, params=params)
+    r.raise_for_status()
+    return r.text
 
-async def _semantic_scholar(q, n=4):
-    url = "https://api.semanticscholar.org/graph/v1/paper/search"
-    params = {"query": q, "limit": n, "fields": "title,abstract,year,url,openAccessPdf,externalIds"}
-    async with httpx.AsyncClient(timeout=15) as client:
-        r = await client.get(url, params=params)
-        r.raise_for_status()
-        out = []
-        for p in r.json().get("data", []):
-            doi = (p.get("externalIds") or {}).get("DOI")
-            out.append({
-                "id": p.get("paperId", ""),
-                "title": p.get("title", "Untitled"),
-                "summary": (p.get("abstract") or "")[:400] or "No abstract available",
-                "url": p.get("url", ""),
-                "pdf": (p.get("openAccessPdf") or {}).get("url"),
-                "source": "Semantic Scholar", "doi": doi, "year": p.get("year"),
-            })
-        return out
-
-async def _unpaywall(doi):
-    if not doi:
-        return None
-    url = f"https://api.unpaywall.org/v2/{doi}"
-    params = {"email": "infonix@example.com"}
-    async with httpx.AsyncClient(timeout=15) as client:
-        r = await client.get(url, params=params)
-        if r.status_code == 200:
+async def _enrich_unpaywall(client, paper, email):
+    """Fill a missing PDF via Unpaywall (only for papers with a DOI)."""
+    try:
+        r = await client.get(f"https://api.unpaywall.org/v2/{paper['doi']}", params={"email": email})
+        if r.ok:
             data = r.json()
-            return {"is_oa": data.get("is_oa"), "oa_url": data.get("best_oa_location", {}).get("url_for_pdf") or data.get("best_oa_location", {}).get("url")}
-    return None
+            oa_pdf = (data.get("best_oa_location") or {}).get("url_for_pdf")
+            if oa_pdf:
+                paper["pdfUrl"] = oa_pdf
+    except Exception:
+        pass
 
 @app.get("/api/papers/search")
 async def search_papers(q: str = Query(..., description="Search query")):
-    """Aggregate free paper sources: arXiv + OpenAlex + Semantic Scholar."""
-    errors, sources = [], []
+    """Aggregate free paper sources: OpenAlex + Semantic Scholar + arXiv,
+    enriched with Unpaywall open-access PDFs."""
+    q = (q or "").strip()
+    if not q:
+        return {"count": 0, "papers": []}
 
-    async def try_source(fn, label):
-        try:
-            res = await fn(q)
-            sources.extend(res)
-        except Exception as e:
-            errors.append(f"{label}: {e}")
+    email = os.environ.get("RESEARCH_API_EMAIL", "team@infonix.app")
 
-    await try_source(_arxiv_search, "arXiv")
-    await try_source(_openalex_search, "OpenAlex")
-    await try_source(_semantic_scholar, "Semantic Scholar")
+    # 1. Call OpenAlex, Semantic Scholar, and arXiv in parallel
+    async with httpx.AsyncClient(timeout=20) as client:
+        openalex_res, s2_res, arxiv_res = await asyncio.gather(
+            _fetch_json(client, "https://api.openalex.org/works",
+                        {"search": q, "per-page": 10, "mailto": email}),
+            _fetch_json(client, "https://api.semanticscholar.org/graph/v1/paper/search",
+                        {"query": q, "limit": 10,
+                         "fields": "title,authors,year,abstract,openAccessPdf,externalIds,url"}),
+            _fetch_text(client, "https://export.arxiv.org/api/query",
+                        {"search_query": f"all:{q}", "max_results": 10}),
+            return_exceptions=True,
+        )
 
-    # Dedupe by title similarity (rough)
-    seen, deduped = set(), []
-    for p in sources:
-        key = p["title"].lower().strip()[:60]
-        if key not in seen:
-            seen.add(key)
-            deduped.append(p)
+    # Dedupe by DOI or title
+    seen = set()
+    papers = []
 
-    # Fill OA for items with DOI
-    for p in deduped:
-        if p.get("doi") and not p.get("pdf"):
-            oa = await _unpaywall(p["doi"])
-            if oa and oa.get("oa_url"):
-                p["pdf"] = oa["oa_url"]
-            p["oa"] = oa
+    def add_unique(paper):
+        key = re.sub(r"[^a-z0-9]", "", (paper.get("doi") or paper.get("title") or "").lower())
+        if not key or key in seen:
+            return
+        seen.add(key)
+        papers.append(paper)
 
-    return {"query": q, "results": deduped, "count": len(deduped), "sources_used": ["arXiv", "OpenAlex", "Semantic Scholar", "Unpaywall"], "errors": errors}
+    # 2. Parse Semantic Scholar
+    if isinstance(s2_res, dict) and s2_res.get("data"):
+        for p in s2_res["data"]:
+            ext = p.get("externalIds") or {}
+            arxiv = ext.get("ArXiv")
+            add_unique({
+                "id": f"arXiv:{arxiv}" if arxiv else p.get("paperId"),
+                "title": p.get("title"),
+                "authors": [a.get("name") for a in (p.get("authors") or [])][:4],
+                "year": p.get("year"),
+                "doi": ext.get("DOI") or None,
+                "pdfUrl": (p.get("openAccessPdf") or {}).get("url")
+                          or (f"https://arxiv.org/pdf/{arxiv}.pdf" if arxiv else None),
+                "url": p.get("url"),
+                "source": "Semantic Scholar",
+            })
+
+    # 3. Parse OpenAlex
+    if isinstance(openalex_res, dict) and openalex_res.get("results"):
+        for w in openalex_res["results"]:
+            clean_doi = w["doi"].replace("https://doi.org/", "") if w.get("doi") else None
+            add_unique({
+                "id": w.get("id"),
+                "title": w.get("title"),
+                "authors": [a.get("author", {}).get("display_name") for a in (w.get("authorships") or [])][:4],
+                "year": w.get("publication_year"),
+                "doi": clean_doi,
+                "pdfUrl": (w.get("open_access") or {}).get("oa_url") or None,
+                "url": w.get("doi") or w.get("id"),
+                "source": "OpenAlex",
+            })
+
+    # 4. Parse arXiv Atom XML
+    if isinstance(arxiv_res, str) and arxiv_res:
+        for entry in arxiv_res.split("<entry>")[1:]:
+            title_m = re.search(r"<title>([\s\S]*?)</title>", entry)
+            title = re.sub(r"\s+", " ", title_m.group(1)).strip() if title_m else None
+            id_m = re.search(r"<id>([\s\S]*?)</id>", entry)
+            id_url = id_m.group(1).strip() if id_m else None
+            arxiv_id = id_url.split("/abs/")[1].split("v")[0] if id_url and "/abs/" in id_url else None
+            pub_m = re.search(r"<published>(\d{4})", entry)
+            authors = [m.group(1).strip() for m in re.finditer(r"<name>([\s\S]*?)</name>", entry)][:4]
+            if title and arxiv_id:
+                add_unique({
+                    "id": f"arXiv:{arxiv_id}",
+                    "title": title,
+                    "authors": authors,
+                    "year": int(pub_m.group(1)) if pub_m else None,
+                    "doi": None,
+                    "pdfUrl": f"https://arxiv.org/pdf/{arxiv_id}.pdf",
+                    "url": f"https://arxiv.org/abs/{arxiv_id}",
+                    "source": "arXiv",
+                })
+
+    # 5. Enrich missing PDFs via Unpaywall (for papers with DOI)
+    async with httpx.AsyncClient(timeout=20) as client:
+        await asyncio.gather(*[
+            _enrich_unpaywall(client, p, email)
+            for p in papers
+            if not p.get("pdfUrl") and p.get("doi")
+        ][:6], return_exceptions=True)
+
+    return {"count": len(papers), "papers": papers}
 
 # ====================================================================
 # AI INSIGHTS — FREE tier (rule-based prototype, LLM in prod)
