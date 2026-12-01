@@ -36,15 +36,33 @@ async function req(path, opts = {}) {
   try {
     r = await fetch(`${BASE}${path}`, { ...opts, headers })
   } catch (e) {
+    console.error(`[Infonix] Network error fetching ${BASE}${path}:`, e)
     throw new ApiError('backend_unreachable', 0)
   }
+  const contentType = r.headers.get('content-type') || ''
+  // Safe response validation: check status + content-type before .json() so a
+  // non-JSON (HTML SPA fallback) response never throws "Unexpected token '<'".
   if (!r.ok) {
     let detail = `API ${r.status}`
     try {
-      const body = await r.json()
-      if (body && body.detail) detail = body.detail
-    } catch { /* ignore body parse */ }
+      if (contentType.includes('application/json')) {
+        const body = await r.json()
+        if (body && body.detail) detail = body.detail
+      }
+    } catch { /* non-JSON error body */ }
+    console.error(`[Infonix] API error ${r.status} for ${BASE}${path} (content-type: ${contentType})`)
     throw new ApiError(detail, r.status)
+  }
+  if (!contentType.includes('application/json')) {
+    // Likely an HTML page (SPA fallback) instead of JSON — log the exact
+    // failing URL, status, and content-type for debugging.
+    let preview = ''
+    try { preview = (await r.text()).slice(0, 200) } catch { /* ignore */ }
+    console.error(`[Infonix] Non-JSON response from ${BASE}${path}: status=${r.status} content-type=${contentType} body="${preview}"`)
+    throw new ApiError(
+      `Expected JSON but received ${contentType || 'unknown content'} from ${BASE}${path} (status ${r.status}). The API route may be falling back to SPA HTML.`,
+      r.status
+    )
   }
   return r.json()
 }

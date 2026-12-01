@@ -1,4 +1,10 @@
 {
+  "functions": {
+    "api/[...path].py": {
+      "memory": 1024,
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
