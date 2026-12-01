@@ -8,6 +8,7 @@ import Channels from './pages/Channels.jsx'
 import Channel from './pages/Channel.jsx'
 import Studio from './pages/Studio.jsx'
 import Library from './pages/Library.jsx'
+import Directory from './pages/Directory.jsx'
 import { USER_ID, setUser } from './api.js'
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
           <NavLink to="/sparks" className={({ isActive }) => isActive ? 'active' : ''}><span className="spark-icon">⚡</span> Sparks</NavLink>
           <NavLink to="/papers" className={({ isActive }) => isActive ? 'active' : ''}>Papers</NavLink>
           <NavLink to="/channels" className={({ isActive }) => isActive ? 'active' : ''}>Channels</NavLink>
+          <NavLink to="/directory" className={({ isActive }) => isActive ? 'active' : ''}>📚 Directory</NavLink>
           <NavLink to="/studio" className={({ isActive }) => isActive ? 'active' : ''}>🎬 Studio</NavLink>
           <NavLink to="/library" className={({ isActive }) => isActive ? 'active' : ''}>📚 Library</NavLink>
         </nav>
@@ -54,6 +56,7 @@ export default function App() {
           <NavLink to="/papers" className={({ isActive }) => isActive ? 'active' : ''}>📄 Papers</NavLink>
           <NavLink to="/papers" className={({ isActive }) => isActive ? 'active' : ''}>🔬 arXiv</NavLink>
           <NavLink to="/channels" className={({ isActive }) => isActive ? 'active' : ''}>📺 Channels</NavLink>
+          <NavLink to="/directory" className={({ isActive }) => isActive ? 'active' : ''}>📚 Directory</NavLink>
           <NavLink to="/studio" className={({ isActive }) => isActive ? 'active' : ''}>🎬 Create</NavLink>
           <NavLink to="/library" className={({ isActive }) => isActive ? 'active' : ''}>⭐ Library</NavLink>
         </aside>
@@ -65,6 +68,7 @@ export default function App() {
             <Route path="/sparks" element={<Sparks />} />
             <Route path="/papers" element={<Papers />} />
             <Route path="/channels" element={<Channels />} />
+            <Route path="/directory" element={<Directory />} />
             <Route path="/channel/:name" element={<Channel />} />
             <Route path="/studio" element={<Studio />} />
             <Route path="/library" element={<Library />} />

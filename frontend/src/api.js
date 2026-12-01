@@ -85,9 +85,150 @@ export const getChannels = async () => {
   try { return await req('/api/channels') } catch { return MOCK_CHANNELS.map(chPub) }
 }
 
+// ---------- Curated slop-free educational directory (74 channels) ----------
+const DIRECTORY_CATEGORIES = [
+  {
+    category: "Physics, Space & Deep Science",
+    channels: [
+      ["Veritasium", "@veritasium", 15200000, "Counter-intuitive physics, real-world experiments, and science history."],
+      ["Mr. Physik", "@mrphysik", 210000, "Sharp, visual physics concepts, mechanics, and problem-solving breakdowns."],
+      ["PBS Space Time", "@pbsspacetime", 6200000, "Astrophysics, quantum field theory, black holes, and cosmology."],
+      ["MinutePhysics", "@MinutePhysics", 5400000, "Whiteboard stick-figure physics explainers in minutes."],
+      ["Physics Girl", "@physicsgirl", 1900000, "Everyday physics experiments and deep science curiosity."],
+      ["Fermilab", "@fermilab", 1300000, "Particle physics, Higgs boson, and quantum mechanics (Dr. Don Lincoln)."],
+      ["Sabine Hossenfelder", "@SabineHossenfelder", 3800000, "Theoretical physics, quantum foundations, and no-BS science news."],
+      ["Sean Carroll", "@seancarroll", 980000, "Cosmology, philosophy of physics, and Mindscape deep-dives."],
+      ["Anton Petrov", "@whatdamath", 560000, "Daily astrophysics, exoplanets, and latest space research papers."],
+      ["Astrum", "@astrumspace", 2700000, "Deep space probes, solar system missions, and high-res space documentaries."],
+      ["Cool Worlds", "@CoolWorldsLab", 1400000, "Exoplanets, astrobiology, and technosignatures (Prof. David Kipping)."],
+      ["Sixty Symbols", "@sixtysymbols", 1100000, "University of Nottingham physicists explaining deep physics & astronomy."],
+      ["Looking Glass Universe", "@LookingGlassUniverse", 190000, "Quantum mechanics and mathematical intuition from scratch."],
+      ["FloatHeadPhysics", "@Mahesh_Shenoy", 240000, "Pure intuitive visualizations of relativity, waves, and electromagnetism."],
+      ["Up and Atom", "@UpandAtom", 1200000, "Quantum computing, physics paradoxes, and math concepts."],
+    ],
+  },
+  {
+    category: "Pure & Visual Mathematics",
+    channels: [
+      ["3Blue1Brown", "@3blue1brown", 6100000, "Gold-standard animated math intuition (linear algebra, calculus, neural nets)."],
+      ["Numberphile", "@numberphile", 3800000, "Primes, infinity, geometry, and pure mathematical stories."],
+      ["Stand-up Maths", "@standupmaths", 3100000, "Matt Parker's comedy, spreadsheets, and geometry experiments."],
+      ["Mathologer", "@Mathologer", 1100000, "Deep mathematical proofs and visual patterns."],
+      ["Zach Star", "@ZachStar", 3400000, "Applied math, engineering majors, and real-world math visualizations."],
+      ["MindYourDecisions", "@MindYourDecisions", 4300000, "Logic puzzles, game theory, and viral math problems."],
+      ["Blackpenredpen", "@blackpenredpen", 2900000, "Non-stop calculus, differential equations, and integrals."],
+      ["Eddie Woo", "@misterwootube", 5700000, "Classroom math with pure energy and conceptual clarity."],
+      ["Quanta Magazine", "@QuantaScienceChannel", 720000, "Cutting-edge math, theoretical physics, and CS breakthroughs."],
+      ["Welch Labs", "@WelchLabsVideo", 1500000, "Imaginary numbers, machine learning, and visual math series."],
+    ],
+  },
+  {
+    category: "Computer Science, AI & Low-Level Systems",
+    channels: [
+      ["Computerphile", "@Computerphile", 3700000, "Algorithms, encryption, OS kernels, and CS fundamentals."],
+      ["Two Minute Papers", "@TwoMinutePapers", 980000, "Latest AI, SIGGRAPH graphics, and physics simulation papers."],
+      ["Andrej Karpathy", "@AndrejKarpathy", 3900000, "Zero-to-hero neural networks, LLMs, and transformers from scratch."],
+      ["Yannic Kilcher", "@YannicKilcher", 620000, "Deep ML/AI research paper walkthroughs."],
+      ["Ben Eater", "@BenEater", 2900000, "Breadboard 8-bit CPU, networking protocols, and hardware from scratch."],
+      ["Sebastian Lague", "@SebastianLague", 3400000, "Coding adventures: ray tracing, procedural generation, and neural nets."],
+      ["Reducible", "@Reducible", 1300000, "Animated algorithms, graph theory, and computer science concepts."],
+      ["Fireship", "@Fireship", 2600000, "Ultra-fast, high-density dev tools, frameworks, and CS explainers."],
+      ["Low Level", "@LowLevelTV", 680000, "C, Rust, assembly, cybersecurity, and hardware hacking."],
+      ["LiveOverflow", "@LiveOverflow", 1700000, "Binary exploitation, reverse engineering, and real security research."],
+      ["Code Bullet", "@CodeBullet", 1200000, "AI agents, reinforcement learning, and game-playing bots."],
+      ["Sentdex", "@sentdex", 1300000, "Practical Python, machine learning, and neural networks."],
+      ["StatQuest", "@statquest", 1300000, "Machine learning, statistics, and data science step-by-step."],
+    ],
+  },
+  {
+    category: "Engineering, Hardware & Making",
+    channels: [
+      ["Real Engineering", "@RealEngineering", 2900000, "Aerospace, materials science, and deep mechanical engineering."],
+      ["Practical Engineering", "@PracticalEngineeringChannel", 4100000, "Civil infrastructure, dams, bridges, and power grids."],
+      ["SmarterEveryDay", "@smartereveryday", 7100000, "High-speed camera physics, rockets, and mechanical systems."],
+      ["Mark Rober", "@MarkRober", 63000000, "Engineering builds, physics challenges, and creative problem solving."],
+      ["Stuff Made Here", "@StuffMadeHere", 10000000, "Insane mechanical engineering, robotics, and CNC builds."],
+      ["ElectroBOOM", "@ElectroBOOM", 1800000, "Electrical engineering, high-voltage experiments, and circuit safety."],
+      ["EEVblog", "@EEVblog", 930000, "Electronics design, oscilloscopes, teardowns, and PCB engineering."],
+      ["Engineering Explained", "@EngineeringExplained", 3100000, "Automotive physics, engines, EVs, and thermodynamics."],
+      ["Branch Education", "@BranchEducation", 2100000, "3D animated teardowns of smartphones, GPUs, CPUs, and OLEDs."],
+      ["Lesics", "@Lesics", 1100000, "3D animations of turbines, jet engines, and transformers."],
+      ["Integza", "@Integza", 2600000, "Rocket engines, 3D-printed turbines, and experimental propulsion."],
+      ["BPS.space", "@BPSspace", 1900000, "Model rocketry, thrust vector control, and propulsive landing."],
+    ],
+  },
+  {
+    category: "Chemistry, Biology & Medicine",
+    channels: [
+      ["NileRed", "@NileRed", 3000000, "Real lab organic chemistry and synthesis experiments."],
+      ["Periodic Videos", "@periodicvideos", 4400000, "Every element on the periodic table tested in real labs."],
+      ["Chubbyemu", "@chubbyemu", 8400000, "Medical case studies, toxicology, and human biochemistry."],
+      ["Kurzgesagt", "@kurzgesagt", 23000000, "Animated deep-dives into immunology, space, and systems."],
+      ["Journey to the Microcosmos", "@microcosmos", 1400000, "Microscopic organisms and cellular biology."],
+      ["Institute of Human Anatomy", "@TheAnatomyLab", 2400000, "Real human anatomy and physiology breakdowns."],
+      ["Amoeba Sisters", "@AmoebaSisters", 5200000, "High-clarity cell biology, genetics, and biochemistry."],
+      ["Tyler DeWitt", "@tdewitt451", 780000, "Crystal-clear foundational chemistry."],
+    ],
+  },
+  {
+    category: "Systems, Economics, History & Geopolitics",
+    channels: [
+      ["CGP Grey", "@CGPGrey", 5700000, "Systems, voting math, history, and sharp visual explainers."],
+      ["Wendover Productions", "@Wendoverproductions", 6600000, "Logistics, aviation, economics, and global supply chains."],
+      ["RealLifeLore", "@RealLifeLore", 7700000, "Geopolitics, geography, and modern history."],
+      ["Polymatter", "@PolyMatter", 750000, "Asian economics, tech policy, and deep geopolitical analysis."],
+      ["Economics Explained", "@EconomicsExplained", 4300000, "Macroeconomics, global markets, and country breakdowns."],
+      ["LEMMiNO", "@LEMMiNO", 1900000, "Documentary-grade deep dives into mysteries, space, and history."],
+      ["OverSimplified", "@OverSimplified", 8500000, "World history events with fast-paced clarity."],
+      ["Kraut", "@Kraut_the_Parrot", 1100000, "Long-form history, political science, and international relations."],
+    ],
+  },
+  {
+    category: "Indian STEM Education",
+    channels: [
+      ["Physics Wallah", "@PhysicsWallah", 12000000, "Core JEE/NEET physics & chemistry fundamentals."],
+      ["Mohit Tyagi", "@MohitTyagi", 5800000, "Pure, rigorous JEE Advanced mathematics lectures."],
+      ["NPTEL", "@iit", 6400000, "Full university-grade engineering, CS, and science courses (IITs & IISc)."],
+      ["Gareeb Scientist", "@GareebScientist", 7100000, "Indian space tech, ISRO missions, and science journalism."],
+      ["But Why", "@ButWhy", 3800000, "Indian science, history, and curiosity-driven explainers."],
+      ["Think School", "@ThinkSchool", 5100000, "Indian business, geopolitics, and economic case studies."],
+      ["CodeWithHarry", "@CodeWithHarry", 6300000, "Practical programming, Python, and web dev in Hindi/English."],
+      ["Take U Forward", "@takeUforward", 4700000, "Data structures, algorithms, and competitive programming."],
+    ],
+  },
+]
+
+const DIR_CHANNELS = DIRECTORY_CATEGORIES.flatMap((g) =>
+  g.channels.map((c, i) => ({
+    id: `c_dir_${g.category.slice(0, 3)}_${i}`,
+    name: c[0],
+    handle: c[1],
+    subscribers: c[2],
+    avatar: `https://picsum.photos/seed/${c[0].toLowerCase().replace(/[^a-z0-9]/g, '')}/100/100`,
+    bio: c[3],
+    category: g.category,
+    curated: true,
+  }))
+)
+
+export const getDirectory = async () => {
+  try { return await req('/api/directory') } catch {
+    const groups = DIRECTORY_CATEGORIES.map((g) => ({
+      category: g.category,
+      channels: g.channels.map((c, i) => {
+        const ch = DIR_CHANNELS.find((x) => x.name === c[0] && x.category === g.category)
+        return ch ? chPub(ch) : null
+      }).filter(Boolean),
+    }))
+    return { total: DIR_CHANNELS.length, categories: groups }
+  }
+}
+
 export const getChannel = async (name) => {
   try { return await req(`/api/channels/${encodeURIComponent(name)}`) } catch {
-    const c = MOCK_CHANNELS.find((x) => x.name === name)
+    // Fall back to curated directory channels, then mock channels
+    const dir = DIR_CHANNELS.find((x) => x.name === name)
+    const c = dir || MOCK_CHANNELS.find((x) => x.name === name)
     if (!c) return null
     return { ...chPub(c), videos: MOCK_VIDEOS.filter((v) => v.channel === name).map(vidPub) }
   }

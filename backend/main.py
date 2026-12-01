@@ -81,6 +81,108 @@ DB["channels"]["Mind Spark"] = {"id": "c_mind", "name": "Mind Spark", "owner": "
 DB["channels"]["Founder Files"] = {"id": "c_founder", "name": "Founder Files", "owner": "u_demo", "subscribers": 38000, "avatar": "https://picsum.photos/seed/founder/100/100", "bio": "Startup truth, no slop."}
 
 # ====================================================================
+# CURATED SLOPH-FREE EDUCATIONAL CHANNELS DIRECTORY (74 channels)
+# ====================================================================
+DIRECTORY = [
+    # --- 1. Physics, Space & Deep Science ---
+    {"name": "Veritasium", "handle": "@veritasium", "category": "Physics, Space & Deep Science", "subscribers": 15200000, "bio": "Counter-intuitive physics, real-world experiments, and science history."},
+    {"name": "Mr. Physik", "handle": "@mrphysik", "category": "Physics, Space & Deep Science", "subscribers": 210000, "bio": "Sharp, visual physics concepts, mechanics, and problem-solving breakdowns."},
+    {"name": "PBS Space Time", "handle": "@pbsspacetime", "category": "Physics, Space & Deep Science", "subscribers": 6200000, "bio": "Astrophysics, quantum field theory, black holes, and cosmology."},
+    {"name": "MinutePhysics", "handle": "@MinutePhysics", "category": "Physics, Space & Deep Science", "subscribers": 5400000, "bio": "Whiteboard stick-figure physics explainers in minutes."},
+    {"name": "Physics Girl", "handle": "@physicsgirl", "category": "Physics, Space & Deep Science", "subscribers": 1900000, "bio": "Everyday physics experiments and deep science curiosity."},
+    {"name": "Fermilab", "handle": "@fermilab", "category": "Physics, Space & Deep Science", "subscribers": 1300000, "bio": "Particle physics, Higgs boson, and quantum mechanics (Dr. Don Lincoln)."},
+    {"name": "Sabine Hossenfelder", "handle": "@SabineHossenfelder", "category": "Physics, Space & Deep Science", "subscribers": 3800000, "bio": "Theoretical physics, quantum foundations, and no-BS science news."},
+    {"name": "Sean Carroll", "handle": "@seancarroll", "category": "Physics, Space & Deep Science", "subscribers": 980000, "bio": "Cosmology, philosophy of physics, and Mindscape deep-dives."},
+    {"name": "Anton Petrov", "handle": "@whatdamath", "category": "Physics, Space & Deep Science", "subscribers": 560000, "bio": "Daily astrophysics, exoplanets, and latest space research papers."},
+    {"name": "Astrum", "handle": "@astrumspace", "category": "Physics, Space & Deep Science", "subscribers": 2700000, "bio": "Deep space probes, solar system missions, and high-res space documentaries."},
+    {"name": "Cool Worlds", "handle": "@CoolWorldsLab", "category": "Physics, Space & Deep Science", "subscribers": 1400000, "bio": "Exoplanets, astrobiology, and technosignatures (Prof. David Kipping)."},
+    {"name": "Sixty Symbols", "handle": "@sixtysymbols", "category": "Physics, Space & Deep Science", "subscribers": 1100000, "bio": "University of Nottingham physicists explaining deep physics & astronomy."},
+    {"name": "Looking Glass Universe", "handle": "@LookingGlassUniverse", "category": "Physics, Space & Deep Science", "subscribers": 190000, "bio": "Quantum mechanics and mathematical intuition from scratch."},
+    {"name": "FloatHeadPhysics", "handle": "@Mahesh_Shenoy", "category": "Physics, Space & Deep Science", "subscribers": 240000, "bio": "Pure intuitive visualizations of relativity, waves, and electromagnetism."},
+    {"name": "Up and Atom", "handle": "@UpandAtom", "category": "Physics, Space & Deep Science", "subscribers": 1200000, "bio": "Quantum computing, physics paradoxes, and math concepts."},
+    # --- 2. Pure & Visual Mathematics ---
+    {"name": "3Blue1Brown", "handle": "@3blue1brown", "category": "Pure & Visual Mathematics", "subscribers": 6100000, "bio": "Gold-standard animated math intuition (linear algebra, calculus, neural nets)."},
+    {"name": "Numberphile", "handle": "@numberphile", "category": "Pure & Visual Mathematics", "subscribers": 3800000, "bio": "Primes, infinity, geometry, and pure mathematical stories."},
+    {"name": "Stand-up Maths", "handle": "@standupmaths", "category": "Pure & Visual Mathematics", "subscribers": 3100000, "bio": "Matt Parker's comedy, spreadsheets, and geometry experiments."},
+    {"name": "Mathologer", "handle": "@Mathologer", "category": "Pure & Visual Mathematics", "subscribers": 1100000, "bio": "Deep mathematical proofs and visual patterns."},
+    {"name": "Zach Star", "handle": "@ZachStar", "category": "Pure & Visual Mathematics", "subscribers": 3400000, "bio": "Applied math, engineering majors, and real-world math visualizations."},
+    {"name": "MindYourDecisions", "handle": "@MindYourDecisions", "category": "Pure & Visual Mathematics", "subscribers": 4300000, "bio": "Logic puzzles, game theory, and viral math problems."},
+    {"name": "Blackpenredpen", "handle": "@blackpenredpen", "category": "Pure & Visual Mathematics", "subscribers": 2900000, "bio": "Non-stop calculus, differential equations, and integrals."},
+    {"name": "Eddie Woo", "handle": "@misterwootube", "category": "Pure & Visual Mathematics", "subscribers": 5700000, "bio": "Classroom math with pure energy and conceptual clarity."},
+    {"name": "Quanta Magazine", "handle": "@QuantaScienceChannel", "category": "Pure & Visual Mathematics", "subscribers": 720000, "bio": "Cutting-edge math, theoretical physics, and CS breakthroughs."},
+    {"name": "Welch Labs", "handle": "@WelchLabsVideo", "category": "Pure & Visual Mathematics", "subscribers": 1500000, "bio": "Imaginary numbers, machine learning, and visual math series."},
+    # --- 3. Computer Science, AI & Low-Level Systems ---
+    {"name": "Computerphile", "handle": "@Computerphile", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 3700000, "bio": "Algorithms, encryption, OS kernels, and CS fundamentals."},
+    {"name": "Two Minute Papers", "handle": "@TwoMinutePapers", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 980000, "bio": "Latest AI, SIGGRAPH graphics, and physics simulation papers."},
+    {"name": "Andrej Karpathy", "handle": "@AndrejKarpathy", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 3900000, "bio": "Zero-to-hero neural networks, LLMs, and transformers from scratch."},
+    {"name": "Yannic Kilcher", "handle": "@YannicKilcher", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 620000, "bio": "Deep ML/AI research paper walkthroughs."},
+    {"name": "Ben Eater", "handle": "@BenEater", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 2900000, "bio": "Breadboard 8-bit CPU, networking protocols, and hardware from scratch."},
+    {"name": "Sebastian Lague", "handle": "@SebastianLague", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 3400000, "bio": "Coding adventures: ray tracing, procedural generation, and neural nets."},
+    {"name": "Reducible", "handle": "@Reducible", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 1300000, "bio": "Animated algorithms, graph theory, and computer science concepts."},
+    {"name": "Fireship", "handle": "@Fireship", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 2600000, "bio": "Ultra-fast, high-density dev tools, frameworks, and CS explainers."},
+    {"name": "Low Level", "handle": "@LowLevelTV", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 680000, "bio": "C, Rust, assembly, cybersecurity, and hardware hacking."},
+    {"name": "LiveOverflow", "handle": "@LiveOverflow", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 1700000, "bio": "Binary exploitation, reverse engineering, and real security research."},
+    {"name": "Code Bullet", "handle": "@CodeBullet", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 1200000, "bio": "AI agents, reinforcement learning, and game-playing bots."},
+    {"name": "Sentdex", "handle": "@sentdex", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 1300000, "bio": "Practical Python, machine learning, and neural networks."},
+    {"name": "StatQuest", "handle": "@statquest", "category": "Computer Science, AI & Low-Level Systems", "subscribers": 1300000, "bio": "Machine learning, statistics, and data science step-by-step."},
+    # --- 4. Engineering, Hardware & Making ---
+    {"name": "Real Engineering", "handle": "@RealEngineering", "category": "Engineering, Hardware & Making", "subscribers": 2900000, "bio": "Aerospace, materials science, and deep mechanical engineering."},
+    {"name": "Practical Engineering", "handle": "@PracticalEngineeringChannel", "category": "Engineering, Hardware & Making", "subscribers": 4100000, "bio": "Civil infrastructure, dams, bridges, and power grids."},
+    {"name": "SmarterEveryDay", "handle": "@smartereveryday", "category": "Engineering, Hardware & Making", "subscribers": 7100000, "bio": "High-speed camera physics, rockets, and mechanical systems."},
+    {"name": "Mark Rober", "handle": "@MarkRober", "category": "Engineering, Hardware & Making", "subscribers": 63000000, "bio": "Engineering builds, physics challenges, and creative problem solving."},
+    {"name": "Stuff Made Here", "handle": "@StuffMadeHere", "category": "Engineering, Hardware & Making", "subscribers": 10000000, "bio": "Insane mechanical engineering, robotics, and CNC builds."},
+    {"name": "ElectroBOOM", "handle": "@ElectroBOOM", "category": "Engineering, Hardware & Making", "subscribers": 1800000, "bio": "Electrical engineering, high-voltage experiments, and circuit safety."},
+    {"name": "EEVblog", "handle": "@EEVblog", "category": "Engineering, Hardware & Making", "subscribers": 930000, "bio": "Electronics design, oscilloscopes, teardowns, and PCB engineering."},
+    {"name": "Engineering Explained", "handle": "@EngineeringExplained", "category": "Engineering, Hardware & Making", "subscribers": 3100000, "bio": "Automotive physics, engines, EVs, and thermodynamics."},
+    {"name": "Branch Education", "handle": "@BranchEducation", "category": "Engineering, Hardware & Making", "subscribers": 2100000, "bio": "3D animated teardowns of smartphones, GPUs, CPUs, and OLEDs."},
+    {"name": "Lesics", "handle": "@Lesics", "category": "Engineering, Hardware & Making", "subscribers": 1100000, "bio": "3D animations of turbines, jet engines, and transformers."},
+    {"name": "Integza", "handle": "@Integza", "category": "Engineering, Hardware & Making", "subscribers": 2600000, "bio": "Rocket engines, 3D-printed turbines, and experimental propulsion."},
+    {"name": "BPS.space", "handle": "@BPSspace", "category": "Engineering, Hardware & Making", "subscribers": 1900000, "bio": "Model rocketry, thrust vector control, and propulsive landing."},
+    # --- 5. Chemistry, Biology & Medicine ---
+    {"name": "NileRed", "handle": "@NileRed", "category": "Chemistry, Biology & Medicine", "subscribers": 3000000, "bio": "Real lab organic chemistry and synthesis experiments."},
+    {"name": "Periodic Videos", "handle": "@periodicvideos", "category": "Chemistry, Biology & Medicine", "subscribers": 4400000, "bio": "Every element on the periodic table tested in real labs."},
+    {"name": "Chubbyemu", "handle": "@chubbyemu", "category": "Chemistry, Biology & Medicine", "subscribers": 8400000, "bio": "Medical case studies, toxicology, and human biochemistry."},
+    {"name": "Kurzgesagt", "handle": "@kurzgesagt", "category": "Chemistry, Biology & Medicine", "subscribers": 23000000, "bio": "Animated deep-dives into immunology, space, and systems."},
+    {"name": "Journey to the Microcosmos", "handle": "@microcosmos", "category": "Chemistry, Biology & Medicine", "subscribers": 1400000, "bio": "Microscopic organisms and cellular biology."},
+    {"name": "Institute of Human Anatomy", "handle": "@TheAnatomyLab", "category": "Chemistry, Biology & Medicine", "subscribers": 2400000, "bio": "Real human anatomy and physiology breakdowns."},
+    {"name": "Amoeba Sisters", "handle": "@AmoebaSisters", "category": "Chemistry, Biology & Medicine", "subscribers": 5200000, "bio": "High-clarity cell biology, genetics, and biochemistry."},
+    {"name": "Tyler DeWitt", "handle": "@tdewitt451", "category": "Chemistry, Biology & Medicine", "subscribers": 780000, "bio": "Crystal-clear foundational chemistry."},
+    # --- 6. Systems, Economics, History & Geopolitics ---
+    {"name": "CGP Grey", "handle": "@CGPGrey", "category": "Systems, Economics, History & Geopolitics", "subscribers": 5700000, "bio": "Systems, voting math, history, and sharp visual explainers."},
+    {"name": "Wendover Productions", "handle": "@Wendoverproductions", "category": "Systems, Economics, History & Geopolitics", "subscribers": 6600000, "bio": "Logistics, aviation, economics, and global supply chains."},
+    {"name": "RealLifeLore", "handle": "@RealLifeLore", "category": "Systems, Economics, History & Geopolitics", "subscribers": 7700000, "bio": "Geopolitics, geography, and modern history."},
+    {"name": "Polymatter", "handle": "@PolyMatter", "category": "Systems, Economics, History & Geopolitics", "subscribers": 750000, "bio": "Asian economics, tech policy, and deep geopolitical analysis."},
+    {"name": "Economics Explained", "handle": "@EconomicsExplained", "category": "Systems, Economics, History & Geopolitics", "subscribers": 4300000, "bio": "Macroeconomics, global markets, and country breakdowns."},
+    {"name": "LEMMiNO", "handle": "@LEMMiNO", "category": "Systems, Economics, History & Geopolitics", "subscribers": 1900000, "bio": "Documentary-grade deep dives into mysteries, space, and history."},
+    {"name": "OverSimplified", "handle": "@OverSimplified", "category": "Systems, Economics, History & Geopolitics", "subscribers": 8500000, "bio": "World history events with fast-paced clarity."},
+    {"name": "Kraut", "handle": "@Kraut_the_Parrot", "category": "Systems, Economics, History & Geopolitics", "subscribers": 1100000, "bio": "Long-form history, political science, and international relations."},
+    # --- 7. Indian Slop-Free Science, Math & Tech ---
+    {"name": "Physics Wallah", "handle": "@PhysicsWallah", "category": "Indian STEM Education", "subscribers": 12000000, "bio": "Core JEE/NEET physics & chemistry fundamentals."},
+    {"name": "Mohit Tyagi", "handle": "@MohitTyagi", "category": "Indian STEM Education", "subscribers": 5800000, "bio": "Pure, rigorous JEE Advanced mathematics lectures."},
+    {"name": "NPTEL", "handle": "@iit", "category": "Indian STEM Education", "subscribers": 6400000, "bio": "Full university-grade engineering, CS, and science courses (IITs & IISc)."},
+    {"name": "Gareeb Scientist", "handle": "@GareebScientist", "category": "Indian STEM Education", "subscribers": 7100000, "bio": "Indian space tech, ISRO missions, and science journalism."},
+    {"name": "But Why", "handle": "@ButWhy", "category": "Indian STEM Education", "subscribers": 3800000, "bio": "Indian science, history, and curiosity-driven explainers."},
+    {"name": "Think School", "handle": "@ThinkSchool", "category": "Indian STEM Education", "subscribers": 5100000, "bio": "Indian business, geopolitics, and economic case studies."},
+    {"name": "CodeWithHarry", "handle": "@CodeWithHarry", "category": "Indian STEM Education", "subscribers": 6300000, "bio": "Practical programming, Python, and web dev in Hindi/English."},
+    {"name": "Take U Forward", "handle": "@takeUforward", "category": "Indian STEM Education", "subscribers": 4700000, "bio": "Data structures, algorithms, and competitive programming."},
+]
+
+# Register curated channels into the channel store (unique id per channel)
+for i, ch in enumerate(DIRECTORY):
+    cid = f"c_dir_{i}"
+    DB["channels"][ch["name"]] = {
+        "id": cid,
+        "name": ch["name"],
+        "owner": "curated",
+        "subscribers": ch["subscribers"],
+        "avatar": f"https://picsum.photos/seed/{ch['name'].lower().replace(' ', '')}/100/100",
+        "bio": ch["bio"],
+        "handle": ch["handle"],
+        "category": ch["category"],
+        "curated": True,
+    }
+
+# ====================================================================
 # HELPERS
 # ====================================================================
 def user_from(payload):
@@ -232,6 +334,32 @@ def subscribe(payload: dict):
 @app.get("/api/channels")
 def list_channels():
     return [channel_public(c) for c in DB["channels"].values()]
+
+@app.get("/api/directory")
+def list_directory():
+    """Curated slop-free educational channels, grouped by category."""
+    curated = [c for c in DB["channels"].values() if c.get("curated")]
+    by_cat = {}
+    for c in curated:
+        by_cat.setdefault(c["category"], []).append(channel_public(c))
+    # Order categories as given in the directory
+    order = ["Physics, Space & Deep Science", "Pure & Visual Mathematics",
+             "Computer Science, AI & Low-Level Systems", "Engineering, Hardware & Making",
+             "Chemistry, Biology & Medicine", "Systems, Economics, History & Geopolitics",
+             "Indian STEM Education"]
+    groups = []
+    for cat in order:
+        if cat in by_cat:
+            groups.append({"category": cat, "channels": by_cat[cat]})
+    return {"total": len(curated), "categories": groups}
+
+@app.get("/api/directory/{name}")
+def get_directory_channel(name: str):
+    ch = DB["channels"].get(name)
+    if not ch:
+        raise HTTPException(404, "channel not found")
+    vids = [v for v in DB["videos"].values() if v["channel"] == name]
+    return {**channel_public(ch), "videos": [video_public(v) for v in vids]}
 
 @app.get("/api/channels/{name}")
 def get_channel(name: str):
