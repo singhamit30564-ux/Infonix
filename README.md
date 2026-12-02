@@ -97,6 +97,7 @@ Infonix is **free for everyone**:
 | Frontend | React + Vite + custom CSS (dark, YouTube-style UI) | ✅ Implemented |
 | Backend | FastAPI (Python) | ✅ Implemented |
 | DB | SQLite (durable, file-backed) | ✅ Implemented |
+| Cache + light storage | Supabase Postgres (`infonix_cache`, `infonix_media`) | ✅ Implemented (graceful fallback to in-memory if unset) |
 | Auth | PBKDF2 password hashing + session tokens (stdlib) | ✅ Implemented |
 | Search | arXiv API, OpenAlex, Semantic Scholar, Unpaywall | ✅ Implemented |
 | Video storage / streaming | Cloudflare Stream / S3 + HLS | 🚧 Planned |
@@ -119,7 +120,9 @@ Infonix/
 │   ├── api/           # Vercel serverless entry (bridges /api/* to the FastAPI ASGI app)
 │   │   └── [...path].py
 │   └── backend/       # FastAPI (videos, sparks, papers, comments, AI, studio)
-│       └── main.py    # Full free-tier API
+│       ├── main.py    # Full free-tier API
+│       ├── db.py      # SQLite persistence
+│       ├── supabase_cache.py  # Supabase cache + light storage (PostgREST)
 ├── docs/
 │   ├── VISION.md
 │   ├── ARCHITECTURE.md

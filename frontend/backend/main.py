@@ -27,6 +27,7 @@ from security import (
     client_ip, rate_limit, validate_comment, validate_description,
     validate_duration, validate_search, validate_tags, validate_title,
 )
+import supabase_cache as sb
 
 app = FastAPI(
     title="Infonix API",
@@ -243,13 +244,19 @@ def root():
         "version": "1.1.0",
         "pricing": "FREE for everyone — no paywall, free AI tier",
         "docs": "/docs",
-        "endpoints": [
+            "endpoints": [
             "/api/videos", "/api/sparks", "/api/papers/search",
             "/api/comments/:id", "/api/like", "/api/save", "/api/subscribe",
             "/api/studio/videos", "/api/channels/:name", "/api/directory",
             "/api/ai/summarize", "/api/ai/ask", "/api/ai/flashcards", "/api/library",
             "/api/auth/register", "/api/auth/login", "/api/auth/me", "/api/auth/logout",
+            "/api/supabase/status", "/api/supabase/cache", "/api/supabase/cache/:key",
+            "/api/supabase/media",
         ],
+        "storage": {
+            "primary": "SQLite (durable, per-instance)",
+            "supabase": "cache + light storage (infonix_cache / infonix_media) — configured on Vercel",
+        },
     }
 
 
@@ -428,7 +435,10 @@ def get_channel(name: str):
 
 
 # ---------- Directory (with optional YouTube enrichment) ----------
+# Cache tier: Supabase (infonix_cache) when configured, else in-memory fallback.
 _YT_CACHE = {"data": None, "ts": 0.0}
+_YT_CACHE_KEY = "directory:youtube_enriched"
+_YT_CACHE_TTL = 3600  # seconds
 
 
 async def _youtube_channel_by_handle(client, handle, key):
@@ -481,10 +491,24 @@ def _build_directory():
 async def list_directory(refresh: bool = False):
     base = _build_directory()
     key = os.environ.get("YOUTUBE_API_KEY")
+    yt = {}
     if key:
-        if refresh or not _YT_CACHE["data"] or (time.time() - _YT_CACHE["ts"]) > 3600:
+        # 1) refresh -> force re-fetch and re-cache
+        if refresh:
             _YT_CACHE["data"] = await _enrich_directory(key)
             _YT_CACHE["ts"] = time.time()
+            sb.cache_set(_YT_CACHE_KEY, _YT_CACHE["data"], ttl_seconds=_YT_CACHE_TTL)
+        # 2) try Supabase cache
+        if not refresh:
+            cached, hit = sb.cache_get(_YT_CACHE_KEY)
+            if hit and isinstance(cached, dict):
+                _YT_CACHE["data"] = cached
+                _YT_CACHE["ts"] = time.time()
+        # 3) fall back to in-memory, else fetch fresh
+        if _YT_CACHE["data"] is None or (time.time() - _YT_CACHE["ts"]) > _YT_CACHE_TTL:
+            _YT_CACHE["data"] = await _enrich_directory(key)
+            _YT_CACHE["ts"] = time.time()
+            sb.cache_set(_YT_CACHE_KEY, _YT_CACHE["data"], ttl_seconds=_YT_CACHE_TTL)
         yt = _YT_CACHE["data"] or {}
         for group in base["categories"]:
             for ch in group["channels"]:
@@ -508,7 +532,51 @@ async def youtube_refresh():
         return {"enriched": 0, "error": "YOUTUBE_API_KEY not set"}
     _YT_CACHE["data"] = await _enrich_directory(key)
     _YT_CACHE["ts"] = time.time()
+    sb.cache_set(_YT_CACHE_KEY, _YT_CACHE["data"], ttl_seconds=_YT_CACHE_TTL)
     return {"enriched": len(_YT_CACHE["data"])}
+
+
+# ====================================================================
+# SUPABASE CACHE + STORAGE (infonix_cache / infonix_media)
+# ====================================================================
+@app.get("/api/supabase/status")
+def supabase_status():
+    return {
+        "configured": sb.available(),
+        "url_configured": bool(os.environ.get("SUPABASE_URL")),
+        "key_configured": bool(os.environ.get("SUPABASE_SERVICE_ROLE_KEY")),
+        "purpose": "cache (infonix_cache) + light storage (infonix_media)",
+    }
+
+
+@app.get("/api/supabase/cache/{cache_key}")
+def supabase_cache_get(cache_key: str):
+    value, hit = sb.cache_get(cache_key)
+    if not hit:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "cache key not found (or expired)")
+    return {"cache_key": cache_key, "value": value}
+
+
+@app.post("/api/supabase/cache")
+def supabase_cache_set(payload: dict):
+    cache_key = payload.get("cache_key")
+    if not cache_key:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "cache_key required")
+    ok = sb.cache_set(cache_key, payload.get("value"), ttl_seconds=payload.get("ttl_seconds"))
+    if not ok:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "supabase cache not available")
+    return {"cache_key": cache_key, "cached": True}
+
+
+@app.delete("/api/supabase/cache/{cache_key}")
+def supabase_cache_delete(cache_key: str):
+    ok = sb.cache_delete(cache_key)
+    return {"cache_key": cache_key, "deleted": ok}
+
+
+@app.get("/api/supabase/media")
+def supabase_media_list():
+    return {"media": sb.media_list()}
 
 
 # ---------- Creator Studio (metadata-only prototype, labelled) ----------
