@@ -85,6 +85,13 @@ export default function Sparks() {
               <span className="mono" style={{ color: 'var(--muted)' }}>{playing.creator} · {playing.duration}</span>
               <button className="spark-close" onClick={() => setPlaying(null)}>✕</button>
             </div>
+            {(playing.tags || []).includes('demo') && (
+              <div style={{
+                background: 'rgba(251,191,36,0.12)', color: '#fbbf24', fontSize: 11, fontWeight: 700,
+                padding: '4px 10px', borderRadius: 999, letterSpacing: '0.04em',
+                border: '1px solid rgba(251,191,36,0.4)', textAlign: 'center',
+              }}>DEMO CLIP — placeholder playback</div>
+            )}
             <video
               key={playing.id}
               src={playing.video_url}

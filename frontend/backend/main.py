@@ -87,19 +87,19 @@ def channel_public(c):
 # SEED DATA (loaded into SQLite on startup)
 # ====================================================================
 SEED_VIDEOS = [
-    {"id": "v1", "title": "How Black Holes Actually Work — Visualized", "channel": "Cosmos Lab", "views": 2400000, "likes": 88000, "duration": "18:42", "thumb": "https://picsum.photos/seed/space1/640/360", "video_url": "/media/bbb.mp4", "tags": ["space", "physics"], "paper_id": "arXiv:2401.00001", "description": "A visual, slop-free walkthrough of black holes: what they are, how we see them, and what's inside.", "type": "video"},
-    {"id": "v2", "title": "Attention Is All You Need — Explained in 15 Minutes", "channel": "AI Decoded", "views": 890000, "likes": 52000, "duration": "15:03", "thumb": "https://picsum.photos/seed/ai1/640/360", "video_url": "/media/echo.mp4", "tags": ["ai", "transformers"], "paper_id": "arXiv:1706.03762", "description": "The transformer paper, explained simply. No fluff, no slop.", "type": "video"},
-    {"id": "v3", "title": "The Hidden Math Behind Music", "channel": "Numberphile Jr", "views": 1100000, "likes": 41000, "duration": "12:20", "thumb": "https://picsum.photos/seed/music1/640/360", "video_url": "/media/car.mp4", "tags": ["math", "music"], "description": "Why scales and harmony work — the math behind the vibes.", "type": "video"},
-    {"id": "v4", "title": "Why Your Brain Loves Stories", "channel": "Mind Spark", "views": 456000, "likes": 21000, "duration": "10:11", "thumb": "https://picsum.photos/seed/brain1/640/360", "video_url": "/media/smallbunny.mp4", "tags": ["neuro", "psych"], "description": "Neuroscience of storytelling — why narratives stick.", "type": "video"},
-    {"id": "v5", "title": "Building a Startup in 2026 — No Slop Playbook", "channel": "Founder Files", "views": 320000, "likes": 18000, "duration": "22:05", "thumb": "https://picsum.photos/seed/startup1/640/360", "video_url": "/media/bottle.mp4", "tags": ["startup"], "description": "Practical, slop-free founder advice for 2026.", "type": "video"},
-    {"id": "v6", "title": "Quantum Entanglement in 10 Minutes", "channel": "Cosmos Lab", "views": 1800000, "likes": 65000, "duration": "10:47", "thumb": "https://picsum.photos/seed/quantum1/640/360", "video_url": "/media/bunny480.mp4", "tags": ["quantum", "physics"], "description": "Entanglement, minus the hype and the slop.", "type": "video"},
+    {"id": "v1", "title": "Demo: Big Buck Bunny (sample clip)", "channel": "Cosmos Lab", "views": 2400000, "likes": 88000, "duration": "18:42", "thumb": "https://picsum.photos/seed/space1/640/360", "video_url": "/media/bbb.mp4", "tags": ["demo", "sample"], "paper_id": "arXiv:2401.00001", "description": "DEMO playback clip — Big Buck Bunny (public-domain sample). Placeholder content: real educational video not yet uploaded.", "type": "video"},
+    {"id": "v2", "title": "Demo: Echo — sample clip", "channel": "AI Decoded", "views": 890000, "likes": 52000, "duration": "15:03", "thumb": "https://picsum.photos/seed/ai1/640/360", "video_url": "/media/echo.mp4", "tags": ["demo", "sample"], "paper_id": "arXiv:1706.03762", "description": "DEMO playback clip — Echo (public-domain sample). Placeholder content: real educational video not yet uploaded.", "type": "video"},
+    {"id": "v3", "title": "Demo: Car detection (sample clip)", "channel": "Numberphile Jr", "views": 1100000, "likes": 41000, "duration": "12:20", "thumb": "https://picsum.photos/seed/music1/640/360", "video_url": "/media/car.mp4", "tags": ["demo", "sample"], "description": "DEMO playback clip — car detection sample (public-domain). Placeholder content: real educational video not yet uploaded.", "type": "video"},
+    {"id": "v4", "title": "Demo: Small Bunny (sample clip)", "channel": "Mind Spark", "views": 456000, "likes": 21000, "duration": "10:11", "thumb": "https://picsum.photos/seed/brain1/640/360", "video_url": "/media/smallbunny.mp4", "tags": ["demo", "sample"], "description": "DEMO playback clip — small bunny sample (public-domain). Placeholder content: real educational video not yet uploaded.", "type": "video"},
+    {"id": "v5", "title": "Demo: Bottle detection (sample clip)", "channel": "Founder Files", "views": 320000, "likes": 18000, "duration": "22:05", "thumb": "https://picsum.photos/seed/startup1/640/360", "video_url": "/media/bottle.mp4", "tags": ["demo", "sample"], "description": "DEMO playback clip — bottle detection sample (public-domain). Placeholder content: real educational video not yet uploaded.", "type": "video"},
+    {"id": "v6", "title": "Demo: Bunny 480p (sample clip)", "channel": "Cosmos Lab", "views": 1800000, "likes": 65000, "duration": "10:47", "thumb": "https://picsum.photos/seed/quantum1/640/360", "video_url": "/media/bunny480.mp4", "tags": ["demo", "sample"], "description": "DEMO playback clip — bunny 480p sample (public-domain). Placeholder content: real educational video not yet uploaded.", "type": "video"},
 ]
 
 SEED_SPARKS = [
-    {"id": "s1", "title": "Black hole in 30 seconds", "creator": "@cosmoslab", "likes": 128000, "thumb": "https://picsum.photos/seed/spark1/360/640", "video_url": "/media/smallbunny.mp4", "duration": "0:32", "video_id": "v1", "tags": ["space"]},
-    {"id": "s2", "title": "Transformer explained like you're 5", "creator": "@aidecoded", "likes": 89000, "thumb": "https://picsum.photos/seed/spark2/360/640", "video_url": "/media/bottle.mp4", "duration": "0:45", "video_id": "v2", "tags": ["ai"]},
-    {"id": "s3", "title": "One paper. One idea. Zero slop.", "creator": "@paperpicks", "likes": 45000, "thumb": "https://picsum.photos/seed/spark3/360/640", "video_url": "/media/echo.mp4", "duration": "0:28", "video_id": "v2", "tags": ["research"]},
-    {"id": "s4", "title": "Why music gives you chills", "creator": "@mindspark", "likes": 67000, "thumb": "https://picsum.photos/seed/spark4/360/640", "video_url": "/media/car.mp4", "duration": "0:38", "video_id": "v3", "tags": ["music", "neuro"]},
+    {"id": "s1", "title": "Demo: Small Bunny (30s sample)", "creator": "@cosmoslab", "likes": 128000, "thumb": "https://picsum.photos/seed/spark1/360/640", "video_url": "/media/smallbunny.mp4", "duration": "0:32", "video_id": "v1", "tags": ["demo", "sample"]},
+    {"id": "s2", "title": "Demo: Bottle detection (sample)", "creator": "@aidecoded", "likes": 89000, "thumb": "https://picsum.photos/seed/spark2/360/640", "video_url": "/media/bottle.mp4", "duration": "0:45", "video_id": "v2", "tags": ["demo", "sample"]},
+    {"id": "s3", "title": "Demo: Echo (sample clip)", "creator": "@paperpicks", "likes": 45000, "thumb": "https://picsum.photos/seed/spark3/360/640", "video_url": "/media/echo.mp4", "duration": "0:28", "video_id": "v2", "tags": ["demo", "sample"]},
+    {"id": "s4", "title": "Demo: Car detection (sample clip)", "creator": "@mindspark", "likes": 67000, "thumb": "https://picsum.photos/seed/spark4/360/640", "video_url": "/media/car.mp4", "duration": "0:38", "video_id": "v3", "tags": ["demo", "sample"]},
 ]
 
 SEED_CHANNELS = [
@@ -229,12 +229,17 @@ def seed_if_empty():
         # Always ensure seed playback URLs are present. seed_if_empty only inserts
         # when a table is empty, so an instance whose /tmp DB was created before
         # video_url existed would keep video_url=None. These idempotent UPDATEs
-        # run on every startup and backfill/refresh the URLs without touching
-        # user interaction data (likes/comments/saves) on the seed rows.
+        # run on every startup and backfill/refresh the URLs (and honest demo
+        # titles/descriptions) without touching user interaction data
+        # (likes/comments/saves) on the seed rows.
         for v in SEED_VIDEOS:
-            conn.execute("UPDATE videos SET video_url=? WHERE id=?", (v.get("video_url"), v["id"]))
+            conn.execute(
+                "UPDATE videos SET video_url=?, title=?, description=?, tags=? WHERE id=?",
+                (v.get("video_url"), v["title"], v["description"],
+                 __import__("json").dumps(v["tags"]), v["id"]),
+            )
         for s in SEED_SPARKS:
-            conn.execute("UPDATE sparks SET video_url=? WHERE id=?", (s.get("video_url"), s["id"]))
+            conn.execute("UPDATE sparks SET video_url=?, title=? WHERE id=?", (s.get("video_url"), s["title"], s["id"]))
 
 
 @app.on_event("startup")

@@ -68,6 +68,14 @@ export default function Watch() {
     <div className="watch">
       <div className="watch-main">
         <div className="player" style={{ position: 'relative', background: '#000' }}>
+          {video.tags && video.tags.includes('demo') && (
+            <div style={{
+              position: 'absolute', top: 12, left: 12, zIndex: 5,
+              background: 'rgba(0,0,0,0.72)', color: '#fbbf24', fontSize: 11, fontWeight: 700,
+              padding: '4px 10px', borderRadius: 999, letterSpacing: '0.04em',
+              border: '1px solid rgba(251,191,36,0.4)',
+            }}>DEMO CLIP — placeholder playback</div>
+          )}
           {video.video_url ? (
             <>
               <video
