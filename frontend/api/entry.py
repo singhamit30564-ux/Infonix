@@ -1,17 +1,21 @@
 """Vercel serverless entry point for the Infonix FastAPI backend.
 
-This bridges HTTP requests to the ASGI app so that /api/* is served as JSON
-instead of being swallowed by the SPA catch-all rewrite (which returned
-index.html and caused "Unexpected token '<'" errors in the frontend).
+Vercel mounts a plain (non-Next) serverless function at the *literal* path of
+its file, so a file named `api/[...path].py` is only reachable at the literal
+`/api/[...path]` — it does NOT act as a catch-all, and real API calls fall
+through to the SPA rewrite (returning index.html / 404).
 
-Vercel routes API functions BEFORE rewrites, so /api/* hits this function and
-everything else falls through to the SPA rewrite in vercel.json.
+Fix: this function lives at `api/entry.py` (mounted at `/api/entry`). vercel.json
+rewrites every `/api/*` request to `/api/entry?__path=/api/<rest>`, forwarding
+the original path. We rebuild the original URL here (path + query string) and
+dispatch it to the FastAPI ASGI app.
 
-The Vercel project root is frontend/, so the backend package (frontend/backend/)
-is bundled alongside this function and importable at runtime.
+Vercel merges the original query string alongside `__path`, so search/filter
+params (?q=, ?refresh=) are preserved.
 """
 import os
 import sys
+from urllib.parse import parse_qsl, urlencode
 
 # Serverless filesystems are ephemeral; use a writable path for SQLite.
 os.environ.setdefault("INFONIX_DB", "/tmp/infonix.db")
@@ -50,14 +54,28 @@ async def handler(request: Request, context) -> Response:
 
     body = await request.body()
 
+    # Reconstruct the original path Vercel stripped via the rewrite.
+    # Rewrite: /api/(.*)  ->  /api/entry?__path=/api/$1
+    # Vercel merges the original query string in alongside __path.
+    params = parse_qsl(request.url.query, keep_blank_values=True)
+    original_path = "/api"
+    remaining = []
+    for k, v in params:
+        if k == "__path":
+            original_path = v or original_path
+        else:
+            remaining.append((k, v))
+    forward_query = urlencode(remaining).encode()
+
     scope = {
         **request.scope,
         "type": "http",
         "http_version": "1.1",
         "method": request.method,
-        "path": request.url.path,
-        "raw_path": request.url.path.encode(),
-        "query_string": request.url.query.encode(),
+        "path": original_path,
+        "raw_path": original_path.encode(),
+        "root_path": "",
+        "query_string": forward_query,
         "headers": [
             (k.lower().encode("latin-1"), v.encode("latin-1"))
             for k, v in request.headers.items()

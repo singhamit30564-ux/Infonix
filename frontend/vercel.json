@@ -1,10 +1,11 @@
 {
   "functions": {
-    "api/[...path].py": {
+    "api/entry.py": {
       "maxDuration": 60
     }
   },
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/entry?__path=/api/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
