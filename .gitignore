@@ -1,0 +1,26 @@
+# Python
+frontend/backend/.venv/
+__pycache__/
+*.pyc
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# SQLite databases
+*.db
+*.db-wal
+*.db-shm
+
+# Env
+.env
+.env.local
+
+# OS
+.DS_Store
+*.log
+
+# Coverage / test cache
+.coverage
+htmlcov/
+.pytest_cache/
