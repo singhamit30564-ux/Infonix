@@ -4,7 +4,7 @@
       "maxDuration": 60
     }
   },
-  "routes": [
-    { "src": "/((?!api/).*)", "dest": "/index.html" }
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
