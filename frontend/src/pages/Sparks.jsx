@@ -10,6 +10,8 @@ export default function Sparks() {
   const [liked, setLiked] = useState({})
   const [saved, setSaved] = useState({})
   const [playing, setPlaying] = useState(null)
+  const [sparkVideoLoading, setSparkVideoLoading] = useState(true)
+  const [sparkVideoErr, setSparkVideoErr] = useState('')
   const me = getUser()
 
   useEffect(() => {
@@ -24,6 +26,13 @@ export default function Sparks() {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
+  }, [playing])
+
+  // Reset spark video state whenever a different spark opens.
+  useEffect(() => {
+    if (!playing) return
+    setSparkVideoLoading(true)
+    setSparkVideoErr('')
   }, [playing])
 
   const onLike = (s) => { if (!me) return; toggleLike('spark', s.id).then((r) => setLiked((p) => ({ ...p, [s.id]: r.liked }))) }
@@ -82,10 +91,21 @@ export default function Sparks() {
               poster={playing.thumb}
               controls
               autoPlay
+              muted
               playsInline
               preload="metadata"
+              onLoadedData={() => { setSparkVideoLoading(false); setSparkVideoErr('') }}
+              onError={() => { setSparkVideoLoading(false); setSparkVideoErr('This spark video could not be loaded. Check your connection and try again.') }}
               style={{ width: '100%', maxHeight: '70vh', background: '#000', borderRadius: 'var(--radius)' }}
             />
+            {sparkVideoLoading && (
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <div className="spinner" />
+              </div>
+            )}
+            {sparkVideoErr && (
+              <div style={{ color: '#fca5a5', fontSize: 14, textAlign: 'center', padding: 12 }}>⚠️ {sparkVideoErr}</div>
+            )}
           </div>
         </div>
       )}
