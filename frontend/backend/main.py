@@ -226,6 +226,15 @@ def seed_if_empty():
                      f"https://picsum.photos/seed/{ch['name'].lower().replace(' ', '')}/100/100", ch["bio"],
                      ch["handle"], ch["category"], 1, now()),
                 )
+        # Always ensure seed playback URLs are present. seed_if_empty only inserts
+        # when a table is empty, so an instance whose /tmp DB was created before
+        # video_url existed would keep video_url=None. These idempotent UPDATEs
+        # run on every startup and backfill/refresh the URLs without touching
+        # user interaction data (likes/comments/saves) on the seed rows.
+        for v in SEED_VIDEOS:
+            conn.execute("UPDATE videos SET video_url=? WHERE id=?", (v.get("video_url"), v["id"]))
+        for s in SEED_SPARKS:
+            conn.execute("UPDATE sparks SET video_url=? WHERE id=?", (s.get("video_url"), s["id"]))
 
 
 @app.on_event("startup")

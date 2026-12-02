@@ -22,9 +22,12 @@ export default function Watch() {
   const [likeCount, setLikeCount] = useState(0)
   const [related, setRelated] = useState([])
   const [actionErr, setActionErr] = useState('')
+  const [videoLoading, setVideoLoading] = useState(true)
+  const [videoErr, setVideoErr] = useState('')
 
   useEffect(() => {
     setVideo(null); setLoadError(''); setInsights(null); setCards(null)
+    setVideoLoading(true); setVideoErr('')
     getVideo(id).then((v) => {
       setVideo(v)
       setLikeCount(v.likes || 0)
@@ -66,15 +69,30 @@ export default function Watch() {
       <div className="watch-main">
         <div className="player" style={{ position: 'relative', background: '#000' }}>
           {video.video_url ? (
-            <video
-              key={video.id}
-              src={video.video_url}
-              poster={video.thumb}
-              controls
-              playsInline
-              preload="metadata"
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }}
-            />
+            <>
+              <video
+                key={video.id}
+                src={video.video_url}
+                poster={video.thumb}
+                controls
+                playsInline
+                preload="metadata"
+                onLoadedData={() => { setVideoLoading(false); setVideoErr('') }}
+                onError={() => { setVideoLoading(false); setVideoErr('The video source could not be loaded. Check your connection and try again.') }}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }}
+              />
+              {videoLoading && (
+                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+                  <div className="spinner" />
+                </div>
+              )}
+              {videoErr && (
+                <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fca5a5', textAlign: 'center', padding: 16 }}>
+                  <div style={{ fontSize: 28 }}>⚠️</div>
+                  <div style={{ fontSize: 14 }}>{videoErr}</div>
+                </div>
+              )}
+            </>
           ) : (
             <img src={video.thumb} alt={video.title} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }} />
           )}
