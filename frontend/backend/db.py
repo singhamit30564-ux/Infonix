@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS sparks (
     video_id TEXT,
     tags TEXT,
     likes INTEGER DEFAULT 0,
+    video_url TEXT,
     created_at TEXT
 );
 CREATE TABLE IF NOT EXISTS comments (
@@ -123,6 +124,11 @@ def db():
 def init_db():
     with db() as conn:
         conn.executescript(SCHEMA)
+        # Lightweight migration: add video_url to sparks for pre-existing DBs.
+        try:
+            conn.execute("ALTER TABLE sparks ADD COLUMN video_url TEXT")
+        except sqlite3.OperationalError:
+            pass  # column already exists
 
 
 def row_to_dict(row):

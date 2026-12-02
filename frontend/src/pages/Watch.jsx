@@ -64,10 +64,20 @@ export default function Watch() {
   return (
     <div className="watch">
       <div className="watch-main">
-        <div className="player" onClick={() => nav('/')} style={{ position: 'relative' }}>
-          <img src={video.thumb} alt={video.title} />
-          <div className="player-label">PROTOTYPE PLAYER</div>
-          <div className="play-icon">▶</div>
+        <div className="player" style={{ position: 'relative', background: '#000' }}>
+          {video.video_url ? (
+            <video
+              key={video.id}
+              src={video.video_url}
+              poster={video.thumb}
+              controls
+              playsInline
+              preload="metadata"
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }}
+            />
+          ) : (
+            <img src={video.thumb} alt={video.title} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }} />
+          )}
         </div>
         <h1 className="watch-title">{video.title}</h1>
         <div className="watch-meta">

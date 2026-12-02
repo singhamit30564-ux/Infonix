@@ -196,6 +196,28 @@ h1, h2, h3 { letter-spacing: -0.02em; font-weight: 700; line-height: 1.2; }
 .spark-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .spark-card .grad { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9,9,11,0.92) 0%, transparent 55%); }
 .spark-card .spark-content { position: relative; z-index: 2; padding: 18px; }
+.spark-thumb { position: absolute; inset: 0; }
+.spark-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.play-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  background: rgba(0,0,0,0.18); transition: background 0.15s;
+}
+.spark-thumb:hover .play-overlay { background: rgba(0,0,0,0.34); }
+/* Spark playback modal */
+.spark-modal {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.86);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.spark-modal-inner { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 12px; }
+.spark-modal-head { display: flex; align-items: center; gap: 12px; color: var(--text); }
+.spark-modal-head strong { flex: 1; font-size: 15px; }
+.spark-close {
+  background: var(--surface-solid); border: 1px solid var(--border); color: var(--text);
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.spark-close:hover { background: var(--surface-2); }
 .spark-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
 .spark-creator { font-size: 13px; color: var(--muted); }
 .spark-actions { position: absolute; right: 12px; bottom: 18px; z-index: 3; display: flex; flex-direction: column; gap: 12px; }

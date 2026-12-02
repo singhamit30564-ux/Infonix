@@ -87,19 +87,19 @@ def channel_public(c):
 # SEED DATA (loaded into SQLite on startup)
 # ====================================================================
 SEED_VIDEOS = [
-    {"id": "v1", "title": "How Black Holes Actually Work — Visualized", "channel": "Cosmos Lab", "views": 2400000, "likes": 88000, "duration": "18:42", "thumb": "https://picsum.photos/seed/space1/640/360", "tags": ["space", "physics"], "paper_id": "arXiv:2401.00001", "description": "A visual, slop-free walkthrough of black holes: what they are, how we see them, and what's inside.", "type": "video"},
-    {"id": "v2", "title": "Attention Is All You Need — Explained in 15 Minutes", "channel": "AI Decoded", "views": 890000, "likes": 52000, "duration": "15:03", "thumb": "https://picsum.photos/seed/ai1/640/360", "tags": ["ai", "transformers"], "paper_id": "arXiv:1706.03762", "description": "The transformer paper, explained simply. No fluff, no slop.", "type": "video"},
-    {"id": "v3", "title": "The Hidden Math Behind Music", "channel": "Numberphile Jr", "views": 1100000, "likes": 41000, "duration": "12:20", "thumb": "https://picsum.photos/seed/music1/640/360", "tags": ["math", "music"], "description": "Why scales and harmony work — the math behind the vibes.", "type": "video"},
-    {"id": "v4", "title": "Why Your Brain Loves Stories", "channel": "Mind Spark", "views": 456000, "likes": 21000, "duration": "10:11", "thumb": "https://picsum.photos/seed/brain1/640/360", "tags": ["neuro", "psych"], "description": "Neuroscience of storytelling — why narratives stick.", "type": "video"},
-    {"id": "v5", "title": "Building a Startup in 2026 — No Slop Playbook", "channel": "Founder Files", "views": 320000, "likes": 18000, "duration": "22:05", "thumb": "https://picsum.photos/seed/startup1/640/360", "tags": ["startup"], "description": "Practical, slop-free founder advice for 2026.", "type": "video"},
-    {"id": "v6", "title": "Quantum Entanglement in 10 Minutes", "channel": "Cosmos Lab", "views": 1800000, "likes": 65000, "duration": "10:47", "thumb": "https://picsum.photos/seed/quantum1/640/360", "tags": ["quantum", "physics"], "description": "Entanglement, minus the hype and the slop.", "type": "video"},
+    {"id": "v1", "title": "How Black Holes Actually Work — Visualized", "channel": "Cosmos Lab", "views": 2400000, "likes": 88000, "duration": "18:42", "thumb": "https://picsum.photos/seed/space1/640/360", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", "tags": ["space", "physics"], "paper_id": "arXiv:2401.00001", "description": "A visual, slop-free walkthrough of black holes: what they are, how we see them, and what's inside.", "type": "video"},
+    {"id": "v2", "title": "Attention Is All You Need — Explained in 15 Minutes", "channel": "AI Decoded", "views": 890000, "likes": 52000, "duration": "15:03", "thumb": "https://picsum.photos/seed/ai1/640/360", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", "tags": ["ai", "transformers"], "paper_id": "arXiv:1706.03762", "description": "The transformer paper, explained simply. No fluff, no slop.", "type": "video"},
+    {"id": "v3", "title": "The Hidden Math Behind Music", "channel": "Numberphile Jr", "views": 1100000, "likes": 41000, "duration": "12:20", "thumb": "https://picsum.photos/seed/music1/640/360", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "tags": ["math", "music"], "description": "Why scales and harmony work — the math behind the vibes.", "type": "video"},
+    {"id": "v4", "title": "Why Your Brain Loves Stories", "channel": "Mind Spark", "views": 456000, "likes": 21000, "duration": "10:11", "thumb": "https://picsum.photos/seed/brain1/640/360", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", "tags": ["neuro", "psych"], "description": "Neuroscience of storytelling — why narratives stick.", "type": "video"},
+    {"id": "v5", "title": "Building a Startup in 2026 — No Slop Playbook", "channel": "Founder Files", "views": 320000, "likes": 18000, "duration": "22:05", "thumb": "https://picsum.photos/seed/startup1/640/360", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", "tags": ["startup"], "description": "Practical, slop-free founder advice for 2026.", "type": "video"},
+    {"id": "v6", "title": "Quantum Entanglement in 10 Minutes", "channel": "Cosmos Lab", "views": 1800000, "likes": 65000, "duration": "10:47", "thumb": "https://picsum.photos/seed/quantum1/640/360", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", "tags": ["quantum", "physics"], "description": "Entanglement, minus the hype and the slop.", "type": "video"},
 ]
 
 SEED_SPARKS = [
-    {"id": "s1", "title": "Black hole in 30 seconds", "creator": "@cosmoslab", "likes": 128000, "thumb": "https://picsum.photos/seed/spark1/360/640", "duration": "0:32", "video_id": "v1", "tags": ["space"]},
-    {"id": "s2", "title": "Transformer explained like you're 5", "creator": "@aidecoded", "likes": 89000, "thumb": "https://picsum.photos/seed/spark2/360/640", "duration": "0:45", "video_id": "v2", "tags": ["ai"]},
-    {"id": "s3", "title": "One paper. One idea. Zero slop.", "creator": "@paperpicks", "likes": 45000, "thumb": "https://picsum.photos/seed/spark3/360/640", "duration": "0:28", "video_id": "v2", "tags": ["research"]},
-    {"id": "s4", "title": "Why music gives you chills", "creator": "@mindspark", "likes": 67000, "thumb": "https://picsum.photos/seed/spark4/360/640", "duration": "0:38", "video_id": "v3", "tags": ["music", "neuro"]},
+    {"id": "s1", "title": "Black hole in 30 seconds", "creator": "@cosmoslab", "likes": 128000, "thumb": "https://picsum.photos/seed/spark1/360/640", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", "duration": "0:32", "video_id": "v1", "tags": ["space"]},
+    {"id": "s2", "title": "Transformer explained like you're 5", "creator": "@aidecoded", "likes": 89000, "thumb": "https://picsum.photos/seed/spark2/360/640", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", "duration": "0:45", "video_id": "v2", "tags": ["ai"]},
+    {"id": "s3", "title": "One paper. One idea. Zero slop.", "creator": "@paperpicks", "likes": 45000, "thumb": "https://picsum.photos/seed/spark3/360/640", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", "duration": "0:28", "video_id": "v2", "tags": ["research"]},
+    {"id": "s4", "title": "Why music gives you chills", "creator": "@mindspark", "likes": 67000, "thumb": "https://picsum.photos/seed/spark4/360/640", "video_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "duration": "0:38", "video_id": "v3", "tags": ["music", "neuro"]},
 ]
 
 SEED_CHANNELS = [
@@ -202,14 +202,14 @@ def seed_if_empty():
                 conn.execute(
                     "INSERT INTO videos (id,title,channel,description,tags,duration,thumb,views,likes,paper_id,type,video_url,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (v["id"], v["title"], v["channel"], v["description"], __import__("json").dumps(v["tags"]),
-                     v["duration"], v["thumb"], v["views"], v["likes"], v.get("paper_id"), v["type"], None, now()),
+                     v["duration"], v["thumb"], v["views"], v["likes"], v.get("paper_id"), v["type"], v.get("video_url"), now()),
                 )
         if conn.execute("SELECT COUNT(*) c FROM sparks").fetchone()["c"] == 0:
             for s in SEED_SPARKS:
                 conn.execute(
-                    "INSERT INTO sparks (id,title,creator,thumb,duration,video_id,tags,likes,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                    "INSERT INTO sparks (id,title,creator,thumb,duration,video_id,tags,likes,video_url,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (s["id"], s["title"], s["creator"], s["thumb"], s["duration"], s["video_id"],
-                     __import__("json").dumps(s["tags"]), s["likes"], now()),
+                     __import__("json").dumps(s["tags"]), s["likes"], s.get("video_url"), now()),
                 )
         if conn.execute("SELECT COUNT(*) c FROM channels WHERE curated=0").fetchone()["c"] == 0:
             for c in SEED_CHANNELS:
@@ -593,13 +593,13 @@ def upload_video(payload: dict, user: dict = CurrentUser):
         "description": desc, "tags": tags, "duration": duration,
         "thumb": payload.get("thumb") or f"https://picsum.photos/seed/{uuid.uuid4().hex[:6]}/640/360",
         "views": 0, "likes": 0, "paper_id": payload.get("paper_id"), "type": "video",
-        "video_url": None, "created_at": now(),
+        "video_url": payload.get("video_url"), "created_at": now(),
     }
     with db() as conn:
         conn.execute(
             "INSERT INTO videos (id,title,channel,description,tags,duration,thumb,views,likes,paper_id,type,video_url,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (vid["id"], vid["title"], vid["channel"], vid["description"], __import__("json").dumps(tags),
-             vid["duration"], vid["thumb"], 0, 0, vid["paper_id"], "video", None, vid["created_at"]),
+             vid["duration"], vid["thumb"], 0, 0, vid["paper_id"], "video", vid["video_url"], vid["created_at"]),
         )
     return video_public(vid)
 
@@ -613,13 +613,13 @@ def upload_spark(payload: dict, user: dict = CurrentUser):
         "id": new_id("s"), "title": title, "creator": payload.get("creator", "@me"),
         "thumb": payload.get("thumb") or f"https://picsum.photos/seed/{uuid.uuid4().hex[:6]}/360/640",
         "duration": duration, "video_id": payload.get("video_id"), "tags": tags,
-        "likes": 0, "created_at": now(),
+        "likes": 0, "video_url": payload.get("video_url"), "created_at": now(),
     }
     with db() as conn:
         conn.execute(
-            "INSERT INTO sparks (id,title,creator,thumb,duration,video_id,tags,likes,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO sparks (id,title,creator,thumb,duration,video_id,tags,likes,video_url,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (sp["id"], sp["title"], sp["creator"], sp["thumb"], sp["duration"], sp["video_id"],
-             __import__("json").dumps(tags), 0, sp["created_at"]),
+             __import__("json").dumps(tags), 0, sp["video_url"], sp["created_at"]),
         )
     return spark_public(sp)
 
