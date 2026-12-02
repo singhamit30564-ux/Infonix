@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { getSparks, toggleLike, toggleSave, getUser } from '../api.js'
 import { SparkSkeleton } from '../components/Skeleton.jsx'
 import { ErrorState } from '../components/State.jsx'
+import VideoPlayer from '../components/VideoPlayer.jsx'
 
 export default function Sparks() {
   const [sparks, setSparks] = useState([])
@@ -10,8 +11,6 @@ export default function Sparks() {
   const [liked, setLiked] = useState({})
   const [saved, setSaved] = useState({})
   const [playing, setPlaying] = useState(null)
-  const [sparkVideoLoading, setSparkVideoLoading] = useState(true)
-  const [sparkVideoErr, setSparkVideoErr] = useState('')
   const me = getUser()
 
   useEffect(() => {
@@ -26,13 +25,6 @@ export default function Sparks() {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
-  }, [playing])
-
-  // Reset spark video state whenever a different spark opens.
-  useEffect(() => {
-    if (!playing) return
-    setSparkVideoLoading(true)
-    setSparkVideoErr('')
   }, [playing])
 
   const onLike = (s) => { if (!me) return; toggleLike('spark', s.id).then((r) => setLiked((p) => ({ ...p, [s.id]: r.liked }))) }
@@ -85,34 +77,16 @@ export default function Sparks() {
               <span className="mono" style={{ color: 'var(--muted)' }}>{playing.creator} · {playing.duration}</span>
               <button className="spark-close" onClick={() => setPlaying(null)}>✕</button>
             </div>
-            {(playing.tags || []).includes('demo') && (
-              <div style={{
-                background: 'rgba(251,191,36,0.12)', color: '#fbbf24', fontSize: 11, fontWeight: 700,
-                padding: '4px 10px', borderRadius: 999, letterSpacing: '0.04em',
-                border: '1px solid rgba(251,191,36,0.4)', textAlign: 'center',
-              }}>DEMO CLIP — placeholder playback</div>
-            )}
-            <video
-              key={playing.id}
-              src={playing.video_url}
-              poster={playing.thumb}
-              controls
-              autoPlay
-              muted
-              playsInline
-              preload="metadata"
-              onLoadedData={() => { setSparkVideoLoading(false); setSparkVideoErr('') }}
-              onError={() => { setSparkVideoLoading(false); setSparkVideoErr('This spark video could not be loaded. Check your connection and try again.') }}
-              style={{ width: '100%', maxHeight: '70vh', background: '#000', borderRadius: 'var(--radius)' }}
-            />
-            {sparkVideoLoading && (
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <div className="spinner" />
-              </div>
-            )}
-            {sparkVideoErr && (
-              <div style={{ color: '#fca5a5', fontSize: 14, textAlign: 'center', padding: 12 }}>⚠️ {sparkVideoErr}</div>
-            )}
+            <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', maxHeight: '70vh', borderRadius: 'var(--radius)', overflow: 'hidden', background: '#000' }}>
+              <VideoPlayer
+                key={playing.id}
+                url={playing.video_url}
+                poster={playing.thumb}
+                controls
+                autoPlay
+                style={{ position: 'absolute', inset: 0 }}
+              />
+            </div>
           </div>
         </div>
       )}

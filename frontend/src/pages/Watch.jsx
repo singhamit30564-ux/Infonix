@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getVideo, aiSummarize, aiAsk, aiFlashcards, getComments, addComment, toggleLike, toggleSave, getVideos, getUser } from '../api.js'
 import { ErrorState } from '../components/State.jsx'
+import VideoPlayer from '../components/VideoPlayer.jsx'
 
 export default function Watch() {
   const { id } = useParams()
@@ -22,12 +23,9 @@ export default function Watch() {
   const [likeCount, setLikeCount] = useState(0)
   const [related, setRelated] = useState([])
   const [actionErr, setActionErr] = useState('')
-  const [videoLoading, setVideoLoading] = useState(true)
-  const [videoErr, setVideoErr] = useState('')
 
   useEffect(() => {
     setVideo(null); setLoadError(''); setInsights(null); setCards(null)
-    setVideoLoading(true); setVideoErr('')
     getVideo(id).then((v) => {
       setVideo(v)
       setLikeCount(v.likes || 0)
@@ -68,39 +66,13 @@ export default function Watch() {
     <div className="watch">
       <div className="watch-main">
         <div className="player" style={{ position: 'relative', background: '#000' }}>
-          {video.tags && video.tags.includes('demo') && (
-            <div style={{
-              position: 'absolute', top: 12, left: 12, zIndex: 5,
-              background: 'rgba(0,0,0,0.72)', color: '#fbbf24', fontSize: 11, fontWeight: 700,
-              padding: '4px 10px', borderRadius: 999, letterSpacing: '0.04em',
-              border: '1px solid rgba(251,191,36,0.4)',
-            }}>DEMO CLIP — placeholder playback</div>
-          )}
           {video.video_url ? (
-            <>
-              <video
-                key={video.id}
-                src={video.video_url}
-                poster={video.thumb}
-                controls
-                playsInline
-                preload="metadata"
-                onLoadedData={() => { setVideoLoading(false); setVideoErr('') }}
-                onError={() => { setVideoLoading(false); setVideoErr('The video source could not be loaded. Check your connection and try again.') }}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }}
-              />
-              {videoLoading && (
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-                  <div className="spinner" />
-                </div>
-              )}
-              {videoErr && (
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fca5a5', textAlign: 'center', padding: 16 }}>
-                  <div style={{ fontSize: 28 }}>⚠️</div>
-                  <div style={{ fontSize: 14 }}>{videoErr}</div>
-                </div>
-              )}
-            </>
+            <VideoPlayer
+              key={video.id}
+              url={video.video_url}
+              poster={video.thumb}
+              controls
+            />
           ) : (
             <img src={video.thumb} alt={video.title} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }} />
           )}
